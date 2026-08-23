@@ -66,7 +66,7 @@ struct MapMissionView: View {
             MissionBriefView(model: model, mission: mission) {
                 pendingMission = mission
             }
-                .presentationDetents([.medium])
+                .presentationDetents([.fraction(0.72), .large])
                 .presentationDragIndicator(.visible)
         }
         .fullScreenCover(item: $model.currentMission) { mission in
@@ -104,14 +104,31 @@ private struct MissionMapNode: View {
 
     var body: some View {
         VStack(spacing: 4) {
-            Image(systemName: complete ? "checkmark" : unlocked ? mission.systemImage : "lock.fill")
-                .font(.system(size: 17, weight: .black))
-                .foregroundStyle(unlocked ? GerakTheme.ink : .white.opacity(0.8))
-                .frame(width: 44, height: 44)
-                .background(complete ? GerakTheme.forest : unlocked ? GerakTheme.gold : GerakTheme.muted)
-                .clipShape(Circle())
-                .overlay(Circle().stroke(.white, lineWidth: 3))
-                .shadow(color: .black.opacity(0.24), radius: 3, y: 2)
+            ZStack(alignment: .topTrailing) {
+                if let image = AssetImageStore.image(named: mission.imageName, extension: "jpg", folder: "Landmarks") {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 54, height: 54)
+                        .clipShape(Circle())
+                        .saturation(unlocked ? 1 : 0)
+                        .opacity(unlocked ? 1 : 0.55)
+                } else {
+                    Circle().fill(unlocked ? GerakTheme.gold : GerakTheme.muted)
+                        .frame(width: 54, height: 54)
+                        .overlay(Image(systemName: mission.systemImage).foregroundStyle(GerakTheme.ink))
+                }
+                Image(systemName: complete ? "checkmark" : unlocked ? "bolt.fill" : "lock.fill")
+                    .font(.system(size: 10, weight: .black))
+                    .foregroundStyle(complete || !unlocked ? .white : GerakTheme.ink)
+                    .frame(width: 22, height: 22)
+                    .background(complete ? GerakTheme.forest : unlocked ? GerakTheme.gold : GerakTheme.muted)
+                    .clipShape(Circle())
+                    .overlay(Circle().stroke(.white, lineWidth: 2))
+                    .offset(x: 3, y: -3)
+            }
+            .overlay(Circle().stroke(.white, lineWidth: 3))
+            .shadow(color: .black.opacity(0.24), radius: 3, y: 2)
             Text(mission.name)
                 .font(.caption2.weight(.black))
                 .foregroundStyle(GerakTheme.ink)
@@ -148,36 +165,63 @@ private struct MissionBriefView: View {
     let requestStart: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack(alignment: .top) {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                if let image = AssetImageStore.image(named: mission.imageName, extension: "jpg", folder: "Landmarks") {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 220)
+                        .clipped()
+                        .clipShape(RoundedRectangle(cornerRadius: 18))
+                        .overlay(alignment: .bottomLeading) {
+                            Text("PHOTO · \(mission.imageAttribution)")
+                                .font(.system(size: 8, weight: .bold))
+                                .foregroundStyle(.white)
+                                .padding(8)
+                                .background(.black.opacity(0.58))
+                                .clipShape(RoundedRectangle(cornerRadius: 6))
+                                .padding(9)
+                        }
+                }
+
+                HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(mission.state)
+                    Text("\(mission.city.uppercased()) · \(mission.state.uppercased())")
                         .font(.caption.weight(.bold))
                         .foregroundStyle(GerakTheme.hibiscus)
                     Text(mission.name)
                         .font(.title.bold())
-                    Text("Power up this landmark with \(mission.targetReps) camera-verified squats.")
+                    if mission.localName != mission.name {
+                        Text(mission.localName).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                    }
+                    Text(mission.description)
+                        .font(.subheadline)
+                        .padding(.top, 5)
+                    Text("Power up this landmark with \(mission.targetReps) camera-verified movements.")
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
                 Image(systemName: mission.systemImage)
                     .font(.system(size: 34, weight: .bold))
                     .foregroundStyle(GerakTheme.gold)
-            }
+                }
 
-            HStack {
-                MetricCell(label: "MISSION", value: "\(mission.targetReps) squats")
-                MetricCell(label: "TIME", value: "60 sec")
-                MetricCell(label: "REWARD", value: "+\(mission.targetReps * 10) tenaga")
-            }
+                HStack {
+                    MetricCell(label: "TARGET", value: "\(mission.targetReps) moves")
+                    MetricCell(label: "BONUS", value: "+25 Power")
+                    MetricCell(label: "TENAGA", value: "+\(mission.targetReps * 10)")
+                }
 
-            Button("Start camera mission") {
-                requestStart()
-                dismiss()
+                Button("Start camera mission") {
+                    requestStart()
+                    dismiss()
+                }
+                .buttonStyle(GerakPrimaryButtonStyle())
             }
-            .buttonStyle(GerakPrimaryButtonStyle())
+            .padding(20)
         }
-        .padding(20)
         .background(GerakTheme.paper)
         .foregroundStyle(GerakTheme.ink)
     }

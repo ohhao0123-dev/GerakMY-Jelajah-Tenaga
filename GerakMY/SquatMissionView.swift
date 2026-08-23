@@ -541,7 +541,7 @@ private struct MissionResultView: View {
             HStack {
                 ResultMetric(value: "\(model.currentReps)", label: model.activeExercise.isTimed ? "hold seconds" : "valid reps")
                 ResultMetric(value: "\(model.currentFormScore)%", label: "form")
-                ResultMetric(value: "+25", label: "Wau tokens")
+                ResultMetric(value: "+25", label: "Power points")
             }
             if model.missionComplete {
                 Label("LencanaMY unlocked: \(RewardBadge.catalogue.first(where: { $0.id == mission.id })?.name ?? mission.name)", systemImage: "medal.fill")

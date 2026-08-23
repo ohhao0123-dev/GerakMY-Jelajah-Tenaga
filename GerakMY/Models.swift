@@ -13,11 +13,16 @@ enum AppTab: Hashable {
 struct LandmarkMission: Identifiable, Hashable {
     let id: String
     let name: String
+    let localName: String
     let state: String
+    let city: String
     let coordinate: CLLocationCoordinate2D
     let targetReps: Int
     let unlockEnergy: Int
     let systemImage: String
+    let description: String
+    let imageName: String
+    let imageAttribution: String
 
     static func == (lhs: LandmarkMission, rhs: LandmarkMission) -> Bool { lhs.id == rhs.id }
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
@@ -25,11 +30,12 @@ struct LandmarkMission: Identifiable, Hashable {
 
 extension LandmarkMission {
     static let malaysiaTrail: [LandmarkMission] = [
-        .init(id: "dataran", name: "Dataran Merdeka", state: "W.P. Kuala Lumpur", coordinate: .init(latitude: 3.1487, longitude: 101.6937), targetReps: 12, unlockEnergy: 0, systemImage: "building.columns.fill"),
-        .init(id: "stadthuys", name: "Stadthuys", state: "Melaka", coordinate: .init(latitude: 2.1944, longitude: 102.2491), targetReps: 14, unlockEnergy: 120, systemImage: "building.2.fill"),
-        .init(id: "penang", name: "Penang Hill", state: "Pulau Pinang", coordinate: .init(latitude: 5.4088, longitude: 100.2771), targetReps: 16, unlockEnergy: 260, systemImage: "cablecar.fill"),
-        .init(id: "kinabalu", name: "Mount Kinabalu", state: "Sabah", coordinate: .init(latitude: 6.0753, longitude: 116.5582), targetReps: 18, unlockEnergy: 420, systemImage: "mountain.2.fill"),
-        .init(id: "kuching", name: "Kuching Waterfront", state: "Sarawak", coordinate: .init(latitude: 1.5583, longitude: 110.3436), targetReps: 20, unlockEnergy: 600, systemImage: "water.waves")
+        .init(id: "dataran", name: "Dataran Merdeka", localName: "Merdeka Square", state: "W.P. Kuala Lumpur", city: "Kuala Lumpur", coordinate: .init(latitude: 3.1490, longitude: 101.6937), targetReps: 12, unlockEnergy: 0, systemImage: "building.columns.fill", description: "The historic square associated with Malaya's independence in 1957, surrounded by colonial-era architecture and national celebration spaces.", imageName: "LandmarkDataran", imageAttribution: "Haakon S. Krohn / Wikimedia Commons · CC BY-SA 3.0"),
+        .init(id: "petronas", name: "PETRONAS Twin Towers", localName: "Menara Berkembar PETRONAS", state: "W.P. Kuala Lumpur", city: "Kuala Lumpur", coordinate: .init(latitude: 3.1579, longitude: 101.7116), targetReps: 14, unlockEnergy: 120, systemImage: "building.2.crop.circle.fill", description: "Malaysia's iconic twin skyscrapers, recognised for their Islamic-inspired design and double-deck Skybridge.", imageName: "LandmarkPetronas", imageAttribution: "Salmiah La Suma / Wikimedia Commons · CC BY-SA 4.0"),
+        .init(id: "stadthuys", name: "The Stadthuys", localName: "Stadthuys Melaka", state: "Melaka", city: "Melaka City", coordinate: .init(latitude: 2.1944, longitude: 102.2497), targetReps: 14, unlockEnergy: 240, systemImage: "building.2.fill", description: "The iconic red Dutch colonial building in Melaka's historic centre, once a town hall and governor's residence.", imageName: "LandmarkStadthuys", imageAttribution: "Philip Nalangan / Wikimedia Commons · CC BY 4.0"),
+        .init(id: "penang", name: "Penang Hill", localName: "Bukit Bendera", state: "Pulau Pinang", city: "Air Itam", coordinate: .init(latitude: 5.4243, longitude: 100.2686), targetReps: 16, unlockEnergy: 380, systemImage: "cablecar.fill", description: "A hill resort overlooking George Town, known for its funicular railway, rainforest, heritage buildings and panoramic views.", imageName: "LandmarkPenang", imageAttribution: "Sabrinakhanpoly / Wikimedia Commons · CC BY-SA 4.0"),
+        .init(id: "kinabalu", name: "Mount Kinabalu", localName: "Gunung Kinabalu", state: "Sabah", city: "Ranau", coordinate: .init(latitude: 6.0750, longitude: 116.5588), targetReps: 18, unlockEnergy: 540, systemImage: "mountain.2.fill", description: "Malaysia's highest mountain at about 4,095 metres, within a UNESCO World Heritage park celebrated for exceptional biodiversity.", imageName: "LandmarkKinabalu", imageAttribution: "Kallerna / Wikimedia Commons · CC BY-SA 4.0"),
+        .init(id: "kuching", name: "Kuching Waterfront", localName: "Kuching Waterfront", state: "Sarawak", city: "Kuching", coordinate: .init(latitude: 1.5584, longitude: 110.3474), targetReps: 20, unlockEnergy: 720, systemImage: "water.waves", description: "A Sarawak River promenade with heritage streetscapes, local food and views toward the Darul Hana Bridge and State Assembly building.", imageName: "LandmarkKuching", imageAttribution: "Fabio Achilli / Wikimedia Commons · CC BY 2.0")
     ]
 }
 
@@ -162,12 +168,13 @@ struct OutfitItem: Identifiable, Hashable {
     let id: String
     let name: String
     let price: Int
-    let systemImage: String
+    let imageName: String
 }
 
 extension RewardBadge {
     static let catalogue: [RewardBadge] = [
         .init(id: "dataran", name: "Merdeka Mover", subtitle: "Restore Dataran Merdeka", systemImage: "flag.fill", colorName: "red"),
+        .init(id: "petronas", name: "Twin Tower Drive", subtitle: "Restore the PETRONAS Twin Towers", systemImage: "building.2.crop.circle.fill", colorName: "blue"),
         .init(id: "stadthuys", name: "Melaka Momentum", subtitle: "Restore Stadthuys", systemImage: "building.2.fill", colorName: "orange"),
         .init(id: "penang", name: "Hill Climber", subtitle: "Restore Penang Hill", systemImage: "cablecar.fill", colorName: "green"),
         .init(id: "kinabalu", name: "Kinabalu Strong", subtitle: "Restore Mount Kinabalu", systemImage: "mountain.2.fill", colorName: "blue"),
@@ -177,10 +184,17 @@ extension RewardBadge {
 
 extension OutfitItem {
     static let catalogue: [OutfitItem] = [
-        .init(id: "batik", name: "Batik Active Tee", price: 30, systemImage: "tshirt.fill"),
-        .init(id: "hibiscus", name: "Bunga Raya Band", price: 45, systemImage: "camera.macro"),
-        .init(id: "songket", name: "Songket Sash", price: 70, systemImage: "rectangle.portrait.fill"),
-        .init(id: "wau", name: "Wau Bulan Cape", price: 100, systemImage: "wind")
+        .init(id: "batik", name: "Batik Merah", price: 0, imageName: "Avatar01"),
+        .init(id: "kurung", name: "Kurung Putih", price: 30, imageName: "Avatar02"),
+        .init(id: "songket", name: "Songket Diraja", price: 55, imageName: "Avatar03"),
+        .init(id: "borneo", name: "Borneo Warrior", price: 90, imageName: "Avatar04"),
+        .init(id: "heritage", name: "Heritage Hitam", price: 45, imageName: "Avatar05"),
+        .init(id: "cheongsam", name: "Cheongsam Bunga", price: 60, imageName: "Avatar06"),
+        .init(id: "sari", name: "Sari Biru", price: 60, imageName: "Avatar07"),
+        .init(id: "kebaya", name: "Kebaya Coklat", price: 65, imageName: "Avatar08"),
+        .init(id: "tenun", name: "Tenun Emas", price: 75, imageName: "Avatar09"),
+        .init(id: "mahkota", name: "Mahkota Perak", price: 100, imageName: "Avatar10"),
+        .init(id: "rimba", name: "Rimba Borneo", price: 120, imageName: "AvatarHero")
     ]
 }
 
@@ -193,7 +207,7 @@ final class AppModel {
     var xp = 360
     var streakDays = 4
     var weeklyActiveMinutes = 18
-    var wauTokens = 45
+    var powerPoints = 45
     var currentMission: LandmarkMission?
     var currentReps = 0
     var currentFormScore = 0
@@ -264,8 +278,8 @@ final class AppModel {
     func purchaseOrEquip(_ item: OutfitItem) {
         if ownedOutfitIDs.contains(item.id) {
             equippedOutfitID = item.id
-        } else if wauTokens >= item.price {
-            wauTokens -= item.price
+        } else if powerPoints >= item.price {
+            powerPoints -= item.price
             ownedOutfitIDs.insert(item.id)
             equippedOutfitID = item.id
         }
@@ -295,7 +309,7 @@ final class AppModel {
                 completedMissionIDs.insert(id)
                 earnedBadgeIDs.insert(id)
             }
-            wauTokens += 25
+            powerPoints += 25
             let today = Calendar.current.startOfDay(for: .now)
             if !checkInDates.contains(where: { Calendar.current.isDate($0, inSameDayAs: today) }) {
                 checkInDates.append(today)

@@ -17,7 +17,11 @@ GerakMY is a native iOS 17 SwiftUI prototype for the “AI for a Better Malaysia
 - A check-in calendar, weekly activity chart, and persistent-looking prototype progress state.
 - Population-normalized participation and population charts using official 2026 state population figures from data.gov.my. Completion counts are clearly marked as demo fixtures.
 - Community event discovery, join/leave interactions, a safe hosting draft, friend discovery mock-ups, and a working promo share link. Nearby people and events are labelled as prototype data.
-- **LencanaMY** achievement badges, **Wau** reward tokens, and a **Rakan Gerak** fitting room with Malaysian-inspired outfits.
+- A Malaysia-first welcome journey, short tutorial, and simulator-friendly trial round.
+- A floating four-destination drawer for Home, Workouts, Progress, and Profile.
+- Six photo-led Malaysian landmark missions with local names, descriptions, coordinates, and source attribution.
+- **LencanaMY** achievement badges, **Power points**, and a **Rakan Gerak** fitting room with redeemable Malaysian character outfits.
+- A GerakMY app icon derived from the supplied Move. Perform. Malaysia artwork.
 
 ## Build and run
 

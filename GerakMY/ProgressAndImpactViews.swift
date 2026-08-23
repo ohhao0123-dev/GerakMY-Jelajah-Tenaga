@@ -26,7 +26,7 @@ struct WeeklyProgressView: View {
                 HStack(spacing: 12) {
                     ProgressMetric(title: "ACTIVE MIN", value: "\(model.weeklyActiveMinutes)", note: "+2 vs last week")
                     ProgressMetric(title: "CHECK-INS", value: "\(model.checkInDates.count)", note: "this month")
-                    ProgressMetric(title: "WAU", value: "\(model.wauTokens)", note: "spend on fits")
+                    ProgressMetric(title: "POWER", value: "\(model.powerPoints)", note: "redeem new fits")
                 }
 
                 CheckInCalendarView(checkIns: model.checkInDates)
@@ -52,7 +52,7 @@ struct WeeklyProgressView: View {
                         ForEach(LandmarkMission.malaysiaTrail.filter { model.completedMissionIDs.contains($0.id) }) { mission in
                             HStack {
                                 Image(systemName: mission.systemImage).foregroundStyle(GerakTheme.gold)
-                                VStack(alignment: .leading) { Text(mission.name).font(.headline); Text("Badge earned · +25 Wau").font(.caption).foregroundStyle(.secondary) }
+                                VStack(alignment: .leading) { Text(mission.name).font(.headline); Text("Badge earned · +25 Power").font(.caption).foregroundStyle(.secondary) }
                                 Spacer(); Image(systemName: "checkmark.seal.fill").foregroundStyle(GerakTheme.forest)
                             }.padding(.vertical, 7)
                         }

@@ -80,7 +80,7 @@ struct CommunityView: View {
     private var promoCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             Label("Invite a movement buddy", systemImage: "megaphone.fill").font(.headline)
-            Text("Your friend receives a trial mission. You both earn 15 Wau tokens after their first verified workout.").font(.subheadline).foregroundStyle(.secondary)
+            Text("Your friend receives a trial mission. You both earn 15 Power points after their first verified workout.").font(.subheadline).foregroundStyle(.secondary)
             ShareLink(item: URL(string: "https://gerakmy-movement.clairechong998.chatgpt.site/?ref=GERAKMY15")!, subject: Text("Join my GerakMY mission"), message: Text("Move with me on GerakMY: Jelajah Tenaga.")) {
                 Label("Share promo link", systemImage: "square.and.arrow.up").font(.headline)
             }
@@ -153,18 +153,20 @@ struct RewardRoomView: View {
                 HStack {
                     VStack(alignment: .leading) { Text("RAKAN GERAK").font(.caption.weight(.black)).foregroundStyle(GerakTheme.hibiscus); Text("Fitting room").font(.largeTitle.bold()) }
                     Spacer()
-                    Label("\(model.wauTokens)", systemImage: "moon.stars.fill").font(.headline).padding(10).background(GerakTheme.gold).foregroundStyle(GerakTheme.ink).clipShape(RoundedRectangle(cornerRadius: 9))
+                    Label("\(model.powerPoints) Power", systemImage: "bolt.circle.fill").font(.headline).padding(10).background(GerakTheme.gold).foregroundStyle(GerakTheme.ink).clipShape(RoundedRectangle(cornerRadius: 9))
                 }
-                AvatarView(outfitID: model.equippedOutfitID).frame(height: 220).gerakPanel()
-                Text("Outfits").font(.title2.bold())
-                ForEach(OutfitItem.catalogue) { item in
-                    Button { model.purchaseOrEquip(item) } label: {
-                        HStack {
-                            Image(systemName: item.systemImage).frame(width: 34).foregroundStyle(GerakTheme.hibiscus)
-                            VStack(alignment: .leading) { Text(item.name).font(.headline); Text(model.ownedOutfitIDs.contains(item.id) ? (model.equippedOutfitID == item.id ? "Equipped" : "Owned · tap to equip") : "\(item.price) Wau tokens").font(.caption).foregroundStyle(.secondary) }
-                            Spacer(); Image(systemName: model.equippedOutfitID == item.id ? "checkmark.circle.fill" : "chevron.right")
-                        }.gerakPanel()
-                    }.buttonStyle(.plain)
+                AvatarView(outfitID: model.equippedOutfitID).frame(height: 300).gerakPanel()
+                Text("Malaysian wardrobe").font(.title2.bold())
+                Text("Complete landmark missions to earn Power points, then redeem a new look for Rakan Gerak.")
+                    .font(.subheadline).foregroundStyle(.secondary)
+                LazyVGrid(columns: [.init(.flexible()), .init(.flexible())], spacing: 12) {
+                    ForEach(OutfitItem.catalogue) { item in
+                        Button { model.purchaseOrEquip(item) } label: {
+                            OutfitCard(item: item, model: model)
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(!model.ownedOutfitIDs.contains(item.id) && model.powerPoints < item.price)
+                    }
                 }
                 Text("LencanaMY").font(.title2.bold())
                 LazyVGrid(columns: [.init(.flexible()), .init(.flexible())], spacing: 12) {
@@ -179,10 +181,49 @@ private struct AvatarView: View {
     let outfitID: String
     var body: some View {
         ZStack {
-            Circle().fill(GerakTheme.gold.opacity(0.25)).frame(width: 180)
-            Image(systemName: "figure.stand").font(.system(size: 140, weight: .bold)).foregroundStyle(GerakTheme.ink)
-            Image(systemName: OutfitItem.catalogue.first(where: { $0.id == outfitID })?.systemImage ?? "tshirt.fill").font(.system(size: 55)).foregroundStyle(GerakTheme.hibiscus).offset(y: -8)
+            LinearGradient(colors: [GerakTheme.gold.opacity(0.32), GerakTheme.hibiscus.opacity(0.12)], startPoint: .top, endPoint: .bottom)
+            if let item = OutfitItem.catalogue.first(where: { $0.id == outfitID }),
+               let image = AssetImageStore.image(named: item.imageName, extension: "jpg", folder: "Avatars") {
+                Image(uiImage: image).resizable().scaledToFit().padding(8)
+            }
+            VStack {
+                Spacer()
+                Text(OutfitItem.catalogue.first(where: { $0.id == outfitID })?.name ?? "Rakan Gerak")
+                    .font(.headline.weight(.black))
+                    .padding(.horizontal, 12).padding(.vertical, 7)
+                    .background(.ultraThinMaterial).clipShape(Capsule()).padding(12)
+            }
         }
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+    }
+}
+
+private struct OutfitCard: View {
+    let item: OutfitItem
+    @Bindable var model: AppModel
+
+    private var isOwned: Bool { model.ownedOutfitIDs.contains(item.id) }
+    private var isEquipped: Bool { model.equippedOutfitID == item.id }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let image = AssetImageStore.image(named: item.imageName, extension: "jpg", folder: "Avatars") {
+                Image(uiImage: image).resizable().scaledToFill().frame(maxWidth: .infinity).frame(height: 145).clipped()
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+            }
+            Text(item.name).font(.subheadline.bold()).lineLimit(1)
+            HStack(spacing: 4) {
+                Image(systemName: isEquipped ? "checkmark.circle.fill" : isOwned ? "tshirt.fill" : "bolt.circle.fill")
+                Text(isEquipped ? "Equipped" : isOwned ? "Tap to equip" : "\(item.price) Power")
+            }
+            .font(.caption2.weight(.bold))
+            .foregroundStyle(isEquipped ? GerakTheme.forest : GerakTheme.hibiscus)
+        }
+        .padding(9)
+        .background(GerakTheme.cream)
+        .foregroundStyle(GerakTheme.ink)
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .opacity(!isOwned && model.powerPoints < item.price ? 0.55 : 1)
     }
 }
 
