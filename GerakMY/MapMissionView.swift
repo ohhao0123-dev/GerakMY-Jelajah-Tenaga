@@ -37,15 +37,18 @@ struct MapMissionView: View {
             .mapStyle(.standard(elevation: .realistic, emphasis: .muted, pointsOfInterest: .excludingAll))
             .ignoresSafeArea(edges: .top)
 
-            VStack(spacing: 0) {
+            Button(action: startNextMission) {
                 HStack {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: 3) {
                         Text("MERDEKA TRAIL")
                             .font(.caption2.weight(.black))
                             .foregroundStyle(GerakTheme.hibiscus)
-                        Text("Power Malaysia, one landmark at a time")
+                        Text(nextMissionTitle)
                             .font(.headline.weight(.bold))
                             .foregroundStyle(GerakTheme.ink)
+                        Label("Start camera mission", systemImage: "figure.strengthtraining.traditional")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(GerakTheme.forest)
                     }
                     Spacer()
                     EnergyBadge(energy: model.totalEnergy)
@@ -54,6 +57,9 @@ struct MapMissionView: View {
                 .padding(.horizontal, 14)
                 .padding(.bottom, 10)
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Start next available mission")
+            .accessibilityHint("Opens the camera workout for the next unlocked landmark")
         }
         .toolbar(.hidden, for: .navigationBar)
         .sheet(item: $selectedMission, onDismiss: launchPendingMission) { mission in
@@ -66,6 +72,22 @@ struct MapMissionView: View {
         .fullScreenCover(item: $model.currentMission) { mission in
             SquatMissionView(model: model, mission: mission)
         }
+    }
+
+    private var nextMission: LandmarkMission? {
+        LandmarkMission.malaysiaTrail.first {
+            model.isUnlocked($0) && !model.completedMissionIDs.contains($0.id)
+        } ?? LandmarkMission.malaysiaTrail.first(where: model.isUnlocked)
+    }
+
+    private var nextMissionTitle: String {
+        guard let mission = nextMission else { return "Keep building tenaga to unlock your next mission" }
+        return "Start \(mission.name)"
+    }
+
+    private func startNextMission() {
+        guard let mission = nextMission else { return }
+        model.begin(mission)
     }
 
     private func launchPendingMission() {
