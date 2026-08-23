@@ -1,7 +1,8 @@
 // !$*UTF8*$!
 {
 	archiveVersion = 1;
-	classes = {};
+	classes = {
+	};
 	objectVersion = 56;
 	objects = {
 
@@ -23,20 +24,26 @@
 		A0000000000000000000000F /* CommunityAndRewardsViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000012 /* CommunityAndRewardsViews.swift */; };
 		A00000000000000000000011 /* SpeechCoachService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000014 /* SpeechCoachService.swift */; };
 		A00000000000000000000012 /* ExerciseStateMachine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000015 /* ExerciseStateMachine.swift */; };
-		A00000000000000000000013 /* Squat.png in Resources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000016 /* Squat.png */; };
-		A00000000000000000000014 /* Lunge.png in Resources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000017 /* Lunge.png */; };
-		A00000000000000000000015 /* Plank.png in Resources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000018 /* Plank.png */; };
-		A00000000000000000000017 /* LegRaise.png in Resources */ = {isa = PBXBuildFile; fileRef = B0000000000000000000001A /* LegRaise.png */; };
+		A00000000000000000000013 /* Resources/Squat.png in Resources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000016 /* Resources/Squat.png */; };
+		A00000000000000000000014 /* Resources/Lunge.png in Resources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000017 /* Resources/Lunge.png */; };
+		A00000000000000000000015 /* Resources/Plank.png in Resources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000018 /* Resources/Plank.png */; };
+		A00000000000000000000017 /* Resources/LegRaise.png in Resources */ = {isa = PBXBuildFile; fileRef = B0000000000000000000001A /* Resources/LegRaise.png */; };
 		A00000000000000000000018 /* ExerciseStateMachineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0000000000000000000001B /* ExerciseStateMachineTests.swift */; };
 		A00000000000000000000019 /* AssetImageStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0000000000000000000001C /* AssetImageStore.swift */; };
 		A0000000000000000000001A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B0000000000000000000001D /* Assets.xcassets */; };
-		A0000000000000000000001B /* GerakMYLogo.png in Resources */ = {isa = PBXBuildFile; fileRef = B0000000000000000000001E /* GerakMYLogo.png */; };
-		A0000000000000000000001C /* Avatars in Resources */ = {isa = PBXBuildFile; fileRef = B0000000000000000000001F /* Avatars */; };
-		A0000000000000000000001D /* Landmarks in Resources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000020 /* Landmarks */; };
+		A0000000000000000000001B /* Resources/GerakMYLogo.png in Resources */ = {isa = PBXBuildFile; fileRef = B0000000000000000000001E /* Resources/GerakMYLogo.png */; };
+		A0000000000000000000001C /* Resources/Avatars in Resources */ = {isa = PBXBuildFile; fileRef = B0000000000000000000001F /* Resources/Avatars */; };
+		A0000000000000000000001D /* Resources/Landmarks in Resources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000020 /* Resources/Landmarks */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		C00000000000000000000001 = {isa = PBXContainerItemProxy; containerPortal = D00000000000000000000001 /* Project object */; proxyType = 1; remoteGlobalIDString = D00000000000000000000002; remoteInfo = GerakMY; };
+		C00000000000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D00000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D00000000000000000000002;
+			remoteInfo = GerakMY;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
@@ -60,66 +67,381 @@
 		B00000000000000000000012 /* CommunityAndRewardsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityAndRewardsViews.swift; sourceTree = "<group>"; };
 		B00000000000000000000014 /* SpeechCoachService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechCoachService.swift; sourceTree = "<group>"; };
 		B00000000000000000000015 /* ExerciseStateMachine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseStateMachine.swift; sourceTree = "<group>"; };
-		B00000000000000000000016 /* Squat.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Resources/Squat.png; sourceTree = "<group>"; };
-		B00000000000000000000017 /* Lunge.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Resources/Lunge.png; sourceTree = "<group>"; };
-		B00000000000000000000018 /* Plank.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Resources/Plank.png; sourceTree = "<group>"; };
-		B0000000000000000000001A /* LegRaise.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Resources/LegRaise.png; sourceTree = "<group>"; };
+		B00000000000000000000016 /* Resources/Squat.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Resources/Squat.png; sourceTree = "<group>"; };
+		B00000000000000000000017 /* Resources/Lunge.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Resources/Lunge.png; sourceTree = "<group>"; };
+		B00000000000000000000018 /* Resources/Plank.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Resources/Plank.png; sourceTree = "<group>"; };
+		B0000000000000000000001A /* Resources/LegRaise.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Resources/LegRaise.png; sourceTree = "<group>"; };
 		B0000000000000000000001B /* ExerciseStateMachineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseStateMachineTests.swift; sourceTree = "<group>"; };
 		B0000000000000000000001C /* AssetImageStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetImageStore.swift; sourceTree = "<group>"; };
 		B0000000000000000000001D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		B0000000000000000000001E /* GerakMYLogo.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Resources/GerakMYLogo.png; sourceTree = "<group>"; };
-		B0000000000000000000001F /* Avatars */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Resources/Avatars; sourceTree = "<group>"; };
-		B00000000000000000000020 /* Landmarks */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Resources/Landmarks; sourceTree = "<group>"; };
+		B0000000000000000000001E /* Resources/GerakMYLogo.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Resources/GerakMYLogo.png; sourceTree = "<group>"; };
+		B0000000000000000000001F /* Resources/Avatars */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Resources/Avatars; sourceTree = "<group>"; };
+		B00000000000000000000020 /* Resources/Landmarks */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Resources/Landmarks; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		E00000000000000000000001 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-		E00000000000000000000002 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		E00000000000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E00000000000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		F00000000000000000000001 = {isa = PBXGroup; children = (F00000000000000000000002 /* GerakMY */, F00000000000000000000003 /* GerakMYTests */, F00000000000000000000004 /* Products */, ); sourceTree = "<group>"; };
-		F00000000000000000000002 /* GerakMY */ = {isa = PBXGroup; path = GerakMY; sourceTree = "<group>"; children = (B00000000000000000000001, B00000000000000000000011, B00000000000000000000008, B00000000000000000000009, B0000000000000000000000B, B0000000000000000000000C, B00000000000000000000012, B0000000000000000000000A, B00000000000000000000007, B00000000000000000000006, B00000000000000000000014, B00000000000000000000015, B00000000000000000000005, B00000000000000000000003, B00000000000000000000004, B00000000000000000000002, B0000000000000000000001C, B00000000000000000000010, B0000000000000000000001D, B0000000000000000000001E, B0000000000000000000001F, B00000000000000000000020, B00000000000000000000016, B00000000000000000000017, B00000000000000000000018, B0000000000000000000001A, ); };
-		F00000000000000000000003 /* GerakMYTests */ = {isa = PBXGroup; path = GerakMYTests; sourceTree = "<group>"; children = (B0000000000000000000000D, B0000000000000000000001B, ); };
-		F00000000000000000000004 /* Products */ = {isa = PBXGroup; children = (B0000000000000000000000E, B0000000000000000000000F, ); name = Products; sourceTree = "<group>"; };
+		F00000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				F00000000000000000000002 /* GerakMY */,
+				F00000000000000000000003 /* GerakMYTests */,
+				F00000000000000000000004 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		F00000000000000000000002 /* GerakMY */ = {
+			isa = PBXGroup;
+			children = (
+				B00000000000000000000001 /* GerakMYApp.swift */,
+				B00000000000000000000011 /* OnboardingFlowView.swift */,
+				B00000000000000000000008 /* AppShellView.swift */,
+				B00000000000000000000009 /* MapMissionView.swift */,
+				B0000000000000000000000B /* SquatMissionView.swift */,
+				B0000000000000000000000C /* ProgressAndImpactViews.swift */,
+				B00000000000000000000012 /* CommunityAndRewardsViews.swift */,
+				B0000000000000000000000A /* PowerUpLandmarkView.swift */,
+				B00000000000000000000007 /* CameraPreview.swift */,
+				B00000000000000000000006 /* PoseCameraService.swift */,
+				B00000000000000000000014 /* SpeechCoachService.swift */,
+				B00000000000000000000015 /* ExerciseStateMachine.swift */,
+				B00000000000000000000005 /* SquatStateMachine.swift */,
+				B00000000000000000000003 /* Models.swift */,
+				B00000000000000000000004 /* PopulationService.swift */,
+				B00000000000000000000002 /* Theme.swift */,
+				B0000000000000000000001C /* AssetImageStore.swift */,
+				B00000000000000000000010 /* Info.plist */,
+				B0000000000000000000001D /* Assets.xcassets */,
+				B0000000000000000000001E /* Resources/GerakMYLogo.png */,
+				B0000000000000000000001F /* Resources/Avatars */,
+				B00000000000000000000020 /* Resources/Landmarks */,
+				B00000000000000000000016 /* Resources/Squat.png */,
+				B00000000000000000000017 /* Resources/Lunge.png */,
+				B00000000000000000000018 /* Resources/Plank.png */,
+				B0000000000000000000001A /* Resources/LegRaise.png */,
+			);
+			path = GerakMY;
+			sourceTree = "<group>";
+		};
+		F00000000000000000000003 /* GerakMYTests */ = {
+			isa = PBXGroup;
+			children = (
+				B0000000000000000000000D /* SquatStateMachineTests.swift */,
+				B0000000000000000000001B /* ExerciseStateMachineTests.swift */,
+			);
+			path = GerakMYTests;
+			sourceTree = "<group>";
+		};
+		F00000000000000000000004 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B0000000000000000000000E /* GerakMY.app */,
+				B0000000000000000000000F /* GerakMYTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		D00000000000000000000002 /* GerakMY */ = {isa = PBXNativeTarget; buildConfigurationList = D00000000000000000000005; buildPhases = (E00000000000000000000003, E00000000000000000000001, E00000000000000000000005, ); buildRules = (); dependencies = (); name = GerakMY; productName = GerakMY; productReference = B0000000000000000000000E; productType = "com.apple.product-type.application"; };
-		D00000000000000000000003 /* GerakMYTests */ = {isa = PBXNativeTarget; buildConfigurationList = D00000000000000000000006; buildPhases = (E00000000000000000000004, E00000000000000000000002, E00000000000000000000006, ); buildRules = (); dependencies = (C00000000000000000000002, ); name = GerakMYTests; productName = GerakMYTests; productReference = B0000000000000000000000F; productType = "com.apple.product-type.bundle.unit-test"; };
+		D00000000000000000000002 /* GerakMY */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D00000000000000000000005 /* Build configuration list for PBXNativeTarget "GerakMY" */;
+			buildPhases = (
+				E00000000000000000000003 /* Sources */,
+				E00000000000000000000001 /* Frameworks */,
+				E00000000000000000000005 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = GerakMY;
+			productName = GerakMY;
+			productReference = B0000000000000000000000E /* GerakMY.app */;
+			productType = "com.apple.product-type.application";
+		};
+		D00000000000000000000003 /* GerakMYTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D00000000000000000000006 /* Build configuration list for PBXNativeTarget "GerakMYTests" */;
+			buildPhases = (
+				E00000000000000000000004 /* Sources */,
+				E00000000000000000000002 /* Frameworks */,
+				E00000000000000000000006 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C00000000000000000000002 /* PBXTargetDependency */,
+			);
+			name = GerakMYTests;
+			productName = GerakMYTests;
+			productReference = B0000000000000000000000F /* GerakMYTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		D00000000000000000000001 /* Project object */ = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 1600; LastUpgradeCheck = 1600; TargetAttributes = {D00000000000000000000002 = {CreatedOnToolsVersion = 16.0; }; D00000000000000000000003 = {CreatedOnToolsVersion = 16.0; TestTargetID = D00000000000000000000002; }; }; }; buildConfigurationList = D00000000000000000000004; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base, ); mainGroup = F00000000000000000000001; productRefGroup = F00000000000000000000004; projectDirPath = ""; projectRoot = ""; targets = (D00000000000000000000002, D00000000000000000000003, ); };
+		D00000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					D00000000000000000000002 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					D00000000000000000000003 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = D00000000000000000000002;
+					};
+				};
+			};
+			buildConfigurationList = D00000000000000000000004 /* Build configuration list for PBXProject "GerakMY" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = F00000000000000000000001;
+			productRefGroup = F00000000000000000000004 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D00000000000000000000002 /* GerakMY */,
+				D00000000000000000000003 /* GerakMYTests */,
+			);
+		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		E00000000000000000000005 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A00000000000000000000013, A00000000000000000000014, A00000000000000000000015, A00000000000000000000017, A0000000000000000000001A, A0000000000000000000001B, A0000000000000000000001C, A0000000000000000000001D, ); runOnlyForDeploymentPostprocessing = 0; };
-		E00000000000000000000006 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		E00000000000000000000005 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A00000000000000000000013 /* Resources/Squat.png in Resources */,
+				A00000000000000000000014 /* Resources/Lunge.png in Resources */,
+				A00000000000000000000015 /* Resources/Plank.png in Resources */,
+				A00000000000000000000017 /* Resources/LegRaise.png in Resources */,
+				A0000000000000000000001A /* Assets.xcassets in Resources */,
+				A0000000000000000000001B /* Resources/GerakMYLogo.png in Resources */,
+				A0000000000000000000001C /* Resources/Avatars in Resources */,
+				A0000000000000000000001D /* Resources/Landmarks in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E00000000000000000000006 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		E00000000000000000000003 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A00000000000000000000001, A00000000000000000000002, A00000000000000000000003, A00000000000000000000004, A00000000000000000000005, A00000000000000000000006, A00000000000000000000007, A00000000000000000000008, A00000000000000000000009, A0000000000000000000000A, A0000000000000000000000B, A0000000000000000000000C, A0000000000000000000000E, A0000000000000000000000F, A00000000000000000000011, A00000000000000000000012, A00000000000000000000019, ); runOnlyForDeploymentPostprocessing = 0; };
-		E00000000000000000000004 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A0000000000000000000000D, A00000000000000000000018, ); runOnlyForDeploymentPostprocessing = 0; };
+		E00000000000000000000003 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A00000000000000000000001 /* GerakMYApp.swift in Sources */,
+				A00000000000000000000002 /* Theme.swift in Sources */,
+				A00000000000000000000003 /* Models.swift in Sources */,
+				A00000000000000000000004 /* PopulationService.swift in Sources */,
+				A00000000000000000000005 /* SquatStateMachine.swift in Sources */,
+				A00000000000000000000006 /* PoseCameraService.swift in Sources */,
+				A00000000000000000000007 /* CameraPreview.swift in Sources */,
+				A00000000000000000000008 /* AppShellView.swift in Sources */,
+				A00000000000000000000009 /* MapMissionView.swift in Sources */,
+				A0000000000000000000000A /* PowerUpLandmarkView.swift in Sources */,
+				A0000000000000000000000B /* SquatMissionView.swift in Sources */,
+				A0000000000000000000000C /* ProgressAndImpactViews.swift in Sources */,
+				A0000000000000000000000E /* OnboardingFlowView.swift in Sources */,
+				A0000000000000000000000F /* CommunityAndRewardsViews.swift in Sources */,
+				A00000000000000000000011 /* SpeechCoachService.swift in Sources */,
+				A00000000000000000000012 /* ExerciseStateMachine.swift in Sources */,
+				A00000000000000000000019 /* AssetImageStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E00000000000000000000004 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A0000000000000000000000D /* SquatStateMachineTests.swift in Sources */,
+				A00000000000000000000018 /* ExerciseStateMachineTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		C00000000000000000000002 = {isa = PBXTargetDependency; target = D00000000000000000000002 /* GerakMY */; targetProxy = C00000000000000000000001; };
+		C00000000000000000000002 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D00000000000000000000002 /* GerakMY */;
+			targetProxy = C00000000000000000000001 /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		D10000000000000000000001 = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; COPY_PHASE_STRIP = NO; DEBUG_INFORMATION_FORMAT = dwarf; ENABLE_TESTABILITY = YES; GCC_C_LANGUAGE_STANDARD = gnu17; GCC_OPTIMIZATION_LEVEL = 0; ONLY_ACTIVE_ARCH = YES; SDKROOT = iphoneos; SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)"; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; }; name = Debug; };
-		D10000000000000000000002 = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; COPY_PHASE_STRIP = NO; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym"; ENABLE_NS_ASSERTIONS = NO; GCC_C_LANGUAGE_STANDARD = gnu17; SDKROOT = iphoneos; SWIFT_COMPILATION_MODE = wholemodule; VALIDATE_PRODUCT = YES; }; name = Release; };
-		D10000000000000000000003 = {isa = XCBuildConfiguration; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; DEVELOPMENT_ASSET_PATHS = ""; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = GerakMY/Info.plist; IPHONEOS_DEPLOYMENT_TARGET = 17.0; MARKETING_VERSION = 1.0; PRODUCT_BUNDLE_IDENTIFIER = my.gerak.app; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SUPPORTS_MACCATALYST = NO; SWIFT_EMIT_LOC_STRINGS = YES; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Debug; };
-		D10000000000000000000004 = {isa = XCBuildConfiguration; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = GerakMY/Info.plist; IPHONEOS_DEPLOYMENT_TARGET = 17.0; MARKETING_VERSION = 1.0; PRODUCT_BUNDLE_IDENTIFIER = my.gerak.app; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SUPPORTS_MACCATALYST = NO; SWIFT_EMIT_LOC_STRINGS = YES; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Release; };
-		D10000000000000000000005 = {isa = XCBuildConfiguration; buildSettings = {BUNDLE_LOADER = "$(TEST_HOST)"; CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; PRODUCT_BUNDLE_IDENTIFIER = my.gerak.app.tests; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/GerakMY.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/GerakMY"; }; name = Debug; };
-		D10000000000000000000006 = {isa = XCBuildConfiguration; buildSettings = {BUNDLE_LOADER = "$(TEST_HOST)"; CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; PRODUCT_BUNDLE_IDENTIFIER = my.gerak.app.tests; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/GerakMY.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/GerakMY"; }; name = Release; };
+		D10000000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		D10000000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		D10000000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				AZURE_SPEECH_REGION = southeastasia;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				DEVELOPMENT_TEAM = G7F3SMXTM3;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = GerakMY/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lucathreelabs.gerakmy;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		D10000000000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				AZURE_SPEECH_REGION = southeastasia;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = G7F3SMXTM3;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = GerakMY/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lucathreelabs.gerakmy;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		D10000000000000000000005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lucathreelabs.gerakmy.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/GerakMY.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/GerakMY";
+			};
+			name = Debug;
+		};
+		D10000000000000000000006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lucathreelabs.gerakmy.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/GerakMY.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/GerakMY";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		D00000000000000000000004 = {isa = XCConfigurationList; buildConfigurations = (D10000000000000000000001, D10000000000000000000002, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
-		D00000000000000000000005 = {isa = XCConfigurationList; buildConfigurations = (D10000000000000000000003, D10000000000000000000004, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
-		D00000000000000000000006 = {isa = XCConfigurationList; buildConfigurations = (D10000000000000000000005, D10000000000000000000006, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		D00000000000000000000004 /* Build configuration list for PBXProject "GerakMY" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D10000000000000000000001 /* Debug */,
+				D10000000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D00000000000000000000005 /* Build configuration list for PBXNativeTarget "GerakMY" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D10000000000000000000003 /* Debug */,
+				D10000000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D00000000000000000000006 /* Build configuration list for PBXNativeTarget "GerakMYTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D10000000000000000000005 /* Debug */,
+				D10000000000000000000006 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 	};
 	rootObject = D00000000000000000000001 /* Project object */;
