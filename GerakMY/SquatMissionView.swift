@@ -100,6 +100,25 @@ struct SquatMissionView: View {
             CameraFrameCorners()
 
             VStack {
+                if !demoMode {
+                    HStack(spacing: 7) {
+                        Circle()
+                            .fill(camera.trackingReady ? GerakTheme.forest : GerakTheme.gold)
+                            .frame(width: 9, height: 9)
+                        Text(camera.trackingMessage)
+                            .font(.caption.weight(.bold))
+                            .lineLimit(2)
+                        Spacer()
+                        Text("\(camera.trackedJointCount)/10 joints")
+                            .font(.caption2.monospacedDigit().weight(.bold))
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 8)
+                    .background(.black.opacity(0.72))
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .padding(12)
+                }
                 Spacer()
                 if demoMode {
                     Text(camera.cameraUnavailable ? "No camera device · demo sensor" : "Simulator-safe demo sensor")
@@ -123,7 +142,7 @@ struct SquatMissionView: View {
                 .font(.title2)
                 .foregroundStyle(model.coachCue.contains("Valid") ? GerakTheme.forest : GerakTheme.gold)
             VStack(alignment: .leading, spacing: 2) {
-                Text(model.coachCue)
+                Text(!demoMode && !camera.trackingReady ? camera.trackingMessage : model.coachCue)
                     .font(.subheadline.weight(.bold))
                     .lineLimit(2)
                 Text("Vision runs on-device; raw video is never uploaded")

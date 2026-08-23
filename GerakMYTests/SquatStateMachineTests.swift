@@ -26,6 +26,21 @@ final class SquatStateMachineTests: XCTestCase {
         XCTAssertEqual(event, .cue("Step back until your hips, knees and ankles are visible"))
     }
 
+    func testCountsWithModerateLiveVisionConfidence() {
+        var machine = SquatStateMachine()
+        let angles: [Double] = [168, 168, 140, 112, 98, 96, 122, 150, 162, 166]
+        let events = angles.map { angle in
+            machine.consume(measurement(angle: angle, confidence: 0.45))
+        }
+        XCTAssertEqual(events.filter { if case .validRep = $0 { true } else { false } }.count, 1)
+    }
+
+    func testRejectsUnreliableVisionConfidence() {
+        var machine = SquatStateMachine()
+        let event = machine.consume(measurement(angle: 95, confidence: 0.20))
+        XCTAssertEqual(event, .cue("Hold still — improving pose confidence"))
+    }
+
     func testRejectsAsymmetricSquat() {
         var machine = SquatStateMachine()
         let event = machine.consume(measurement(angle: 95, bilateralSymmetryScore: 0.4))

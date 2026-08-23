@@ -8,6 +8,7 @@ GerakMY is a native iOS 17 SwiftUI prototype for the “AI for a Better Malaysia
 - MapKit mission trail across Kuala Lumpur, Melaka, Pulau Pinang, Sabah, and Sarawak.
 - AVFoundation camera capture with Vision human-body pose detection, processed on-device.
 - A deterministic squat state machine that requires standing, controlled descent, valid depth, bilateral balance, torso alignment, and a return to standing. Shallow or poorly framed movement is rejected.
+- Live detection diagnostics show pose-lock state, visible-joint count, framing guidance, and knee angle instead of failing silently.
 - Staged landmark construction/power-up animation driven by verified rep progress.
 - Simulator-safe demo button, so the pitch still works without a camera or network.
 - A check-in calendar, weekly activity chart, and persistent-looking prototype progress state.
@@ -20,7 +21,7 @@ GerakMY is a native iOS 17 SwiftUI prototype for the “AI for a Better Malaysia
 1. On a Mac with Xcode 16 or newer, open `GerakMY.xcodeproj`.
 2. Select the **GerakMY** target, then choose your Apple Development Team under Signing & Capabilities.
 3. Choose an iPhone running iOS 17 or later and press Run.
-4. On a real iPhone, allow camera access and keep the full body visible. On Simulator, tap **LIVE** to switch to **DEMO**, then tap **Simulate squat**.
+4. On a real iPhone, allow camera access, place the phone upright, and step back until the app reports **Pose locked**. On Simulator, use **DEMO** and tap **Simulate squat**; Simulator results do not validate live pose detection.
 5. Run `GerakMYTests` to verify the rep counter rejects shallow and incomplete movement.
 
 To replay onboarding during testing, delete the app from the Simulator/device and run again. The completion flag is stored with `AppStorage`.
@@ -52,6 +53,8 @@ No reference artwork, layouts, names, or assets are copied.
 ## Gym Mentor AI adaptation
 
 The app does not embed the referenced Python/Streamlit runtime. It adapts its useful, deterministic squat mechanics for native iOS: a 100-degree depth threshold, a 160-degree standing threshold, visibility gating, bilateral knee comparison, and torso-alignment feedback. Apple Vision supplies body landmarks locally, and GerakMY's own Swift state machine remains the authority for verified reps. See `THIRD_PARTY_NOTICES.md` for attribution.
+
+The native implementation was further checked against Apple documentation and the MIT-licensed RepCounterSDK Swift reference. The resulting camera path uses upright portrait pixel buffers, Vision-native YUV input where supported, bilateral lower-body landmarks, and hysteresis-style state transitions. See `POSE_DETECTION_RESEARCH.md` for the decision record and physical-device test protocol.
 
 ## Evidence boundary
 

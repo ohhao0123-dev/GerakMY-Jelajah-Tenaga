@@ -16,6 +16,10 @@ final class PoseCameraService: NSObject, AVCaptureVideoDataOutputSampleBufferDel
     var authorizationDenied = false
     var cameraUnavailable = false
     var latestJoints: [PoseJoint: CGPoint] = [:]
+    var trackingMessage = "Starting camera…"
+    var trackingReady = false
+    var trackedJointCount = 0
+    var latestKneeAngle: Double?
     var onMeasurement: ((SquatMeasurement) -> Void)?
 
     @ObservationIgnored private let sessionQueue = DispatchQueue(label: "my.gerak.camera.session")
@@ -23,6 +27,7 @@ final class PoseCameraService: NSObject, AVCaptureVideoDataOutputSampleBufferDel
     @ObservationIgnored private let request = VNDetectHumanBodyPoseRequest()
     @ObservationIgnored private var configured = false
     @ObservationIgnored private var frameCounter = 0
+    @ObservationIgnored private var missedPoseFrames = 0
 
     func requestAndStart() async -> CameraStartOutcome {
         let granted: Bool
@@ -49,6 +54,9 @@ final class PoseCameraService: NSObject, AVCaptureVideoDataOutputSampleBufferDel
                 let started = self.configureAndStart()
                 DispatchQueue.main.async {
                     self.cameraUnavailable = !started
+                    self.trackingMessage = started
+                        ? "Camera ready — step back until your full body is visible"
+                        : "No camera is available on this device"
                     continuation.resume(returning: started ? .running : .unavailable)
                 }
             }
@@ -66,7 +74,7 @@ final class PoseCameraService: NSObject, AVCaptureVideoDataOutputSampleBufferDel
     private func configureAndStart() -> Bool {
         if !configured {
             session.beginConfiguration()
-            session.sessionPreset = .high
+            session.sessionPreset = .hd1280x720
 
             guard
                 let camera = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .front),
@@ -80,15 +88,23 @@ final class PoseCameraService: NSObject, AVCaptureVideoDataOutputSampleBufferDel
 
             let output = AVCaptureVideoDataOutput()
             output.alwaysDiscardsLateVideoFrames = true
-            output.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA]
+            let preferredPixelFormat: OSType = output.availableVideoPixelFormatTypes.contains(kCVPixelFormatType_420YpCbCr8BiPlanarFullRange)
+                ? kCVPixelFormatType_420YpCbCr8BiPlanarFullRange
+                : kCVPixelFormatType_32BGRA
+            output.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: preferredPixelFormat]
             output.setSampleBufferDelegate(self, queue: visionQueue)
             guard session.canAddOutput(output) else {
                 session.commitConfiguration()
                 return false
             }
             session.addOutput(output)
-            if let connection = output.connection(with: .video), connection.isVideoMirroringSupported {
-                connection.isVideoMirrored = true
+            if let connection = output.connection(with: .video) {
+                if connection.isVideoRotationAngleSupported(90) {
+                    connection.videoRotationAngle = 90
+                }
+                if connection.isVideoMirroringSupported {
+                    connection.isVideoMirrored = true
+                }
             }
             session.commitConfiguration()
             configured = true
@@ -104,24 +120,54 @@ final class PoseCameraService: NSObject, AVCaptureVideoDataOutputSampleBufferDel
         frameCounter += 1
         guard frameCounter.isMultiple(of: 2) else { return }
 
-        let handler = VNImageRequestHandler(cmSampleBuffer: sampleBuffer, orientation: .leftMirrored, options: [:])
+        // The capture connection supplies portrait, mirrored pixel buffers, so Vision
+        // receives an upright image instead of needing a second orientation transform.
+        let handler = VNImageRequestHandler(cmSampleBuffer: sampleBuffer, orientation: .up, options: [:])
         do {
             try handler.perform([request])
-            guard let observation = request.results?.first else { return }
+            guard let observation = request.results?.first else {
+                missedPoseFrames += 1
+                if missedPoseFrames >= 6 {
+                    DispatchQueue.main.async {
+                        self.trackingReady = false
+                        self.trackedJointCount = 0
+                        self.latestKneeAngle = nil
+                        self.latestJoints = [:]
+                        self.trackingMessage = "No body detected — move farther back and face the camera"
+                    }
+                }
+                return
+            }
+            missedPoseFrames = 0
             let points = try observation.recognizedPoints(.all)
-            guard let result = Self.measure(points) else { return }
+            let result = Self.measure(points)
             DispatchQueue.main.async {
                 self.latestJoints = result.joints
-                self.onMeasurement?(result.measurement)
+                self.trackedJointCount = result.joints.count
+                guard let measurement = result.measurement else {
+                    self.trackingReady = false
+                    self.latestKneeAngle = nil
+                    self.trackingMessage = "Pose found — keep both hips, knees and ankles in frame"
+                    return
+                }
+                self.latestKneeAngle = measurement.kneeAngle
+                self.trackingReady = measurement.fullBodyVisible && measurement.confidence >= 0.35
+                self.trackingMessage = self.trackingReady
+                    ? "Pose locked · knee angle \(Int(measurement.kneeAngle.rounded()))°"
+                    : "Step back until both legs and feet are visible"
+                self.onMeasurement?(measurement)
             }
         } catch {
-            return
+            DispatchQueue.main.async {
+                self.trackingReady = false
+                self.trackingMessage = "Vision paused — hold the phone steady"
+            }
         }
     }
 
     private static func measure(
         _ points: [VNHumanBodyPoseObservation.JointName: VNRecognizedPoint]
-    ) -> (joints: [PoseJoint: CGPoint], measurement: SquatMeasurement)? {
+    ) -> (joints: [PoseJoint: CGPoint], measurement: SquatMeasurement?) {
         let map: [(PoseJoint, VNHumanBodyPoseObservation.JointName)] = [
             (.neck, .neck), (.root, .root),
             (.leftShoulder, .leftShoulder), (.rightShoulder, .rightShoulder),
@@ -131,11 +177,14 @@ final class PoseCameraService: NSObject, AVCaptureVideoDataOutputSampleBufferDel
         ]
 
         var joints: [PoseJoint: CGPoint] = [:]
-        var confidences: [Double] = []
+        var jointConfidences: [PoseJoint: Double] = [:]
         for (joint, visionName) in map {
-            guard let point = points[visionName], point.confidence >= 0.25 else { continue }
+            // FitPose uses 0.30 and RepCounterSDK uses 0.10. Keeping joints from
+            // 0.20 lets the state machine judge the six lower-body points together
+            // instead of discarding a usable ankle before a squat can be measured.
+            guard let point = points[visionName], point.confidence >= 0.20 else { continue }
             joints[joint] = point.location
-            confidences.append(Double(point.confidence))
+            jointConfidences[joint] = Double(point.confidence)
         }
 
         func angle(hip: PoseJoint, knee: PoseJoint, ankle: PoseJoint) -> Double? {
@@ -152,7 +201,7 @@ final class PoseCameraService: NSObject, AVCaptureVideoDataOutputSampleBufferDel
             angle(hip: .leftHip, knee: .leftKnee, ankle: .leftAnkle),
             angle(hip: .rightHip, knee: .rightKnee, ankle: .rightAnkle)
         ].compactMap { $0 }
-        guard !angles.isEmpty else { return nil }
+        guard !angles.isEmpty else { return (joints, nil) }
 
         let torsoAlignment = torsoAlignmentScore(joints: joints)
         let symmetry: Double
@@ -162,10 +211,13 @@ final class PoseCameraService: NSObject, AVCaptureVideoDataOutputSampleBufferDel
             symmetry = 0.72
         }
 
-        let fullBody = [.leftHip, .rightHip, .leftKnee, .rightKnee, .leftAnkle, .rightAnkle]
-            .allSatisfy { joints[$0] != nil }
+        let lowerBody: [PoseJoint] = [.leftHip, .rightHip, .leftKnee, .rightKnee, .leftAnkle, .rightAnkle]
+        let lowerBodyConfidences = lowerBody.compactMap { jointConfidences[$0] }
+        let fullBody = lowerBodyConfidences.count == lowerBody.count
         let kneeTracking = trackingScore(joints: joints)
-        let confidence = confidences.isEmpty ? 0 : confidences.reduce(0, +) / Double(confidences.count)
+        let confidence = lowerBodyConfidences.isEmpty
+            ? 0
+            : lowerBodyConfidences.reduce(0, +) / Double(lowerBodyConfidences.count)
         let measurement = SquatMeasurement(
             kneeAngle: angles.reduce(0, +) / Double(angles.count),
             confidence: confidence,

@@ -21,10 +21,13 @@ struct SquatStateMachine {
     private var depthReached = false
     private var formSamples: [Double] = []
 
-    private let minimumConfidence = 0.70
+    // Vision confidence naturally dips at the ankles while a person is moving.
+    // The six required lower-body landmarks and bilateral gates provide the
+    // safety check, so rejecting every frame below a 0.70 average was too strict.
+    private let minimumConfidence = 0.35
     private let standingAngle = 160.0
     private let depthAngle = 100.0
-    private let requiredStableFrames = 3
+    private let requiredStableFrames = 2
 
     mutating func reset() {
         phase = .waitingForStanding
