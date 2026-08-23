@@ -11,7 +11,7 @@ struct SquatMissionView: View {
     @State private var demoMode = false
     @State private var secondsRemaining = 60
     @State private var showResult = false
-    @State private var selectedPosition: SquatPosition = .standard
+    @State private var selectedExercise: ExerciseType = .squat
     @State private var coachLanguage: CoachLanguage = .malay
 
     var body: some View {
@@ -141,7 +141,7 @@ struct SquatMissionView: View {
                             .foregroundStyle(.white)
                             .lineLimit(2)
                         Spacer()
-                        Text("\(camera.trackedJointCount)/10 joints")
+                        Text("\(camera.trackedJointCount)/\(PoseJoint.allCases.count) joints")
                             .font(.caption2.monospacedDigit().weight(.bold))
                             .foregroundStyle(.white.opacity(0.82))
                     }
@@ -153,7 +153,7 @@ struct SquatMissionView: View {
 
                     HStack {
                         Spacer()
-                        CorrectFormReferenceCard(position: selectedPosition)
+                        CorrectFormReferenceCard(exercise: selectedExercise)
                     }
                     .padding(.trailing, 12)
                 }
@@ -190,7 +190,7 @@ struct SquatMissionView: View {
 
     private var positionSelector: some View {
         HStack(spacing: 12) {
-            Image(systemName: selectedPosition.systemImage)
+            Image(systemName: selectedExercise.systemImage)
                 .font(.title3.weight(.bold))
                 .foregroundStyle(GerakTheme.hibiscus)
                 .frame(width: 38, height: 38)
@@ -198,10 +198,10 @@ struct SquatMissionView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 8))
 
             VStack(alignment: .leading, spacing: 2) {
-                Text("FITNESS POSITION")
+                Text("EXERCISE")
                     .font(.caption2.weight(.black))
                     .foregroundStyle(GerakTheme.muted)
-                Text(selectedPosition.instruction)
+                Text(selectedExercise.instruction)
                     .font(.caption)
                     .lineLimit(1)
             }
@@ -209,14 +209,14 @@ struct SquatMissionView: View {
             Spacer()
 
             Menu {
-                Picker("Fitness position", selection: $selectedPosition) {
-                    ForEach(SquatPosition.allCases) { position in
-                        Label(position.title, systemImage: position.systemImage).tag(position)
+                Picker("Exercise", selection: $selectedExercise) {
+                    ForEach(ExerciseType.allCases) { exercise in
+                        Label(exercise.title, systemImage: exercise.systemImage).tag(exercise)
                     }
                 }
             } label: {
                 HStack(spacing: 6) {
-                    Text(selectedPosition.title).font(.subheadline.weight(.bold))
+                    Text(selectedExercise.title).font(.subheadline.weight(.bold))
                     Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.black))
                 }
                 .padding(.horizontal, 10)
@@ -226,12 +226,12 @@ struct SquatMissionView: View {
                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(GerakTheme.muted.opacity(0.28)))
             }
             .disabled(model.currentReps > 0)
-            .accessibilityHint(model.currentReps > 0 ? "Finish the current mission before changing position" : "Choose a squat variation")
+            .accessibilityHint(model.currentReps > 0 ? "Finish the current mission before changing exercise" : "Choose an exercise")
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .onChange(of: selectedPosition) { _, newValue in
-            model.coachCue = newValue.instruction
+        .onChange(of: selectedExercise) { _, newValue in
+            model.selectExercise(newValue)
         }
     }
 
@@ -276,7 +276,7 @@ struct SquatMissionView: View {
     private var controlPanel: some View {
         VStack(spacing: 12) {
             HStack(spacing: 8) {
-                MissionMetric(label: "VALID REPS", value: "\(model.currentReps)/\(model.currentTarget)")
+                MissionMetric(label: selectedExercise.metricLabel, value: "\(model.currentReps)/\(model.currentTarget)")
                 MissionMetric(label: "TENAGA", value: "+\(model.currentReps * 10)")
                 MissionMetric(label: "FORM", value: model.currentFormScore == 0 ? "—" : "\(model.currentFormScore)%")
             }
@@ -287,7 +287,7 @@ struct SquatMissionView: View {
                     UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                 } label: {
                     VStack(spacing: 2) {
-                        Text("Simulate squat")
+                        Text("Simulate \(selectedExercise.title.lowercased())")
                         Text("Use this on Simulator or during pitch recovery")
                             .font(.caption2.weight(.medium))
                             .opacity(0.68)
@@ -318,7 +318,9 @@ struct SquatMissionView: View {
             "Keep your knees tracking over your toes",
             "Keep your torso tall and centred",
             "Balance your weight evenly between both legs",
-            "Go slightly lower for a valid rep"
+            "Go slightly lower for a valid rep",
+            "Straighten both knees and keep your legs together",
+            "Straighten your plank — keep hips in line with shoulders"
         ].contains(cue)
     }
 }
@@ -356,45 +358,13 @@ private struct MissionMetric: View {
     }
 }
 
-private enum SquatPosition: String, CaseIterable, Identifiable {
-    case standard
-    case sumo
-    case chair
-
-    var id: Self { self }
-
-    var title: String {
-        switch self {
-        case .standard: "Squat"
-        case .sumo: "Sumo Squat"
-        case .chair: "Chair Squat"
-        }
-    }
-
-    var instruction: String {
-        switch self {
-        case .standard: "Feet shoulder-width apart · chest tall"
-        case .sumo: "Wide stance · toes turned slightly out"
-        case .chair: "Reach hips toward a chair · keep control"
-        }
-    }
-
-    var systemImage: String {
-        switch self {
-        case .standard: "figure.strengthtraining.traditional"
-        case .sumo: "figure.martial.arts"
-        case .chair: "chair.fill"
-        }
-    }
-}
-
 private struct CorrectFormReferenceCard: View {
-    let position: SquatPosition
+    let exercise: ExerciseType
 
     var body: some View {
         VStack(spacing: 0) {
             Group {
-                if let referenceImage = Self.referenceImage {
+                if let referenceImage {
                     Image(uiImage: referenceImage)
                         .resizable()
                         .scaledToFill()
@@ -404,7 +374,7 @@ private struct CorrectFormReferenceCard: View {
                         VStack(spacing: 5) {
                             Image(systemName: "figure.strengthtraining.traditional")
                                 .font(.title2)
-                            Text(position.title)
+                            Text(exercise.title)
                                 .font(.system(size: 8, weight: .black))
                         }
                         .foregroundStyle(GerakTheme.hibiscus)
@@ -426,16 +396,21 @@ private struct CorrectFormReferenceCard: View {
         .overlay(RoundedRectangle(cornerRadius: 9).stroke(.white, lineWidth: 2))
         .shadow(color: .black.opacity(0.28), radius: 5, y: 2)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Correct form example for \(position.title)")
+        .accessibilityLabel("Correct form example for \(exercise.title)")
     }
 
-    private static let referenceImage: UIImage? = {
-        if let path = Bundle.main.path(forResource: "CorrectSquatForm", ofType: "png"),
+    private var referenceImage: UIImage? {
+        Self.referenceImages[exercise.referenceImageName]
+    }
+
+    private static let referenceImages: [String: UIImage] = ExerciseType.allCases.reduce(into: [:]) { images, exercise in
+        if let path = Bundle.main.path(forResource: exercise.referenceImageName, ofType: "png"),
            let image = UIImage(contentsOfFile: path) {
-            return image
+            images[exercise.referenceImageName] = image
+        } else if let image = UIImage(named: exercise.referenceImageName) {
+            images[exercise.referenceImageName] = image
         }
-        return UIImage(named: "CorrectSquatForm")
-    }()
+    }
 }
 
 private struct GoldButtonStyle: ButtonStyle {
@@ -464,13 +439,13 @@ private struct MissionResultView: View {
                 Text(model.missionComplete ? "Mission complete!" : "Mission ended")
                     .font(.largeTitle.bold())
                 Text(model.missionComplete
-                     ? "Your squats restored \(mission.name) and added \(model.currentReps * 10) tenaga to \(mission.state)."
-                     : "You completed \(model.currentReps) verified squats. Your progress is still counted.")
+                     ? "Your \(model.activeExercise.title.lowercased()) mission restored \(mission.name) and added \(model.currentReps * 10) tenaga to \(mission.state)."
+                     : "You completed \(model.currentReps) verified \(model.activeExercise == .plank ? "hold seconds" : "reps"). Your progress is still counted.")
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)
             }
             HStack {
-                ResultMetric(value: "\(model.currentReps)", label: "valid reps")
+                ResultMetric(value: "\(model.currentReps)", label: model.activeExercise == .plank ? "hold seconds" : "valid reps")
                 ResultMetric(value: "\(model.currentFormScore)%", label: "form")
                 ResultMetric(value: "+25", label: "Wau tokens")
             }

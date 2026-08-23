@@ -1,4 +1,5 @@
 import CoreLocation
+import CoreGraphics
 import Foundation
 import Observation
 
@@ -32,12 +33,66 @@ extension LandmarkMission {
     ]
 }
 
-enum PoseJoint: String, CaseIterable, Hashable {
+enum PoseJoint: String, CaseIterable, Hashable, Sendable {
     case neck, root
     case leftShoulder, rightShoulder
+    case leftElbow, rightElbow
+    case leftWrist, rightWrist
     case leftHip, rightHip
     case leftKnee, rightKnee
     case leftAnkle, rightAnkle
+}
+
+enum ExerciseType: String, CaseIterable, Identifiable, Sendable {
+    case squat
+    case lunge
+    case plank
+    case jumpingJack
+    case legRaise
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .squat: "Squat"
+        case .lunge: "Lunge"
+        case .plank: "Plank"
+        case .jumpingJack: "Jumping Jack"
+        case .legRaise: "Leg Raise"
+        }
+    }
+
+    var instruction: String {
+        switch self {
+        case .squat: "Feet shoulder-width apart · chest tall"
+        case .lunge: "Split stance · lower both knees with control"
+        case .plank: "Shoulders, hips and ankles in one straight line"
+        case .jumpingJack: "Raise both hands as your feet jump apart"
+        case .legRaise: "Lie side-on · keep both legs long and together"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .squat: "figure.strengthtraining.traditional"
+        case .lunge: "figure.step.training"
+        case .plank: "figure.core.training"
+        case .jumpingJack: "figure.jumprope"
+        case .legRaise: "figure.cooldown"
+        }
+    }
+
+    var referenceImageName: String {
+        switch self {
+        case .squat: "Squat"
+        case .lunge: "Lunge"
+        case .plank: "Plank"
+        case .jumpingJack: "JumpingJack"
+        case .legRaise: "LegRaise"
+        }
+    }
+
+    var metricLabel: String { self == .plank ? "HOLD SEC" : "VALID REPS" }
 }
 
 struct SquatMeasurement: Sendable {
@@ -54,6 +109,26 @@ struct SquatMeasurement: Sendable {
             + torsoAlignmentScore * 0.25
             + bilateralSymmetryScore * 0.25
         return Int((max(0, min(1, weighted)) * 100).rounded())
+    }
+}
+
+struct PoseFrameMeasurement: Sendable {
+    let joints: [PoseJoint: CGPoint]
+    let squat: SquatMeasurement
+
+    func angle(_ first: PoseJoint, _ vertex: PoseJoint, _ third: PoseJoint) -> Double? {
+        guard let a = joints[first], let b = joints[vertex], let c = joints[third] else { return nil }
+        let ba = CGVector(dx: a.x - b.x, dy: a.y - b.y)
+        let bc = CGVector(dx: c.x - b.x, dy: c.y - b.y)
+        let denominator = hypot(ba.dx, ba.dy) * hypot(bc.dx, bc.dy)
+        guard denominator > 0 else { return nil }
+        let cosine = max(-1, min(1, (ba.dx * bc.dx + ba.dy * bc.dy) / denominator))
+        return acos(cosine) * 180 / .pi
+    }
+
+    func midpoint(_ first: PoseJoint, _ second: PoseJoint) -> CGPoint? {
+        guard let a = joints[first], let b = joints[second] else { return nil }
+        return CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2)
     }
 }
 
@@ -116,6 +191,7 @@ final class AppModel {
     var currentReps = 0
     var currentFormScore = 0
     var coachCue = "Stand tall and show your full body"
+    var activeExercise: ExerciseType = .squat
     var missionComplete = false
     var missionStartedAt: Date?
     var completedMissionIDs: Set<String> = []
@@ -125,6 +201,7 @@ final class AppModel {
     var joinedEventIDs: Set<String> = []
     var checkInDates: [Date] = AppModel.seedCheckIns()
     private var squatMachine = SquatStateMachine()
+    private var exerciseMachine = ExerciseStateMachine()
 
     var currentTarget: Int { currentMission?.targetReps ?? 12 }
     var missionProgress: Double { min(1, Double(currentReps) / Double(max(currentTarget, 1))) }
@@ -135,17 +212,26 @@ final class AppModel {
 
     func begin(_ mission: LandmarkMission) {
         currentMission = mission
+        activeExercise = .squat
         currentReps = 0
         currentFormScore = 0
         coachCue = "Stand tall and show your full body"
         missionComplete = false
         missionStartedAt = .now
         squatMachine.reset()
+        exerciseMachine.reset()
     }
 
-    func process(_ measurement: SquatMeasurement) {
-        let event = squatMachine.consume(measurement)
-        currentFormScore = measurement.biomechanicalFormScore
+    func process(_ frame: PoseFrameMeasurement) {
+        let event: SquatEvent
+        if activeExercise == .squat {
+            event = squatMachine.consume(frame.squat)
+        } else {
+            event = exerciseMachine.consume(frame, exercise: activeExercise)
+        }
+        currentFormScore = activeExercise == .squat
+            ? frame.squat.biomechanicalFormScore
+            : exerciseMachine.formScore
         switch event {
         case .none:
             break
@@ -156,18 +242,16 @@ final class AppModel {
         }
     }
 
+    func selectExercise(_ exercise: ExerciseType) {
+        activeExercise = exercise
+        squatMachine.reset()
+        exerciseMachine.reset()
+        coachCue = exercise.instruction
+        currentFormScore = 0
+    }
+
     func simulateRep() {
-        let sequence: [Double] = [168, 166, 160, 138, 118, 98, 94, 96, 122, 148, 162, 168, 170]
-        for angle in sequence {
-            process(.init(
-                kneeAngle: angle,
-                confidence: 0.92,
-                fullBodyVisible: true,
-                kneeTrackingScore: 0.91,
-                torsoAlignmentScore: 0.94,
-                bilateralSymmetryScore: 0.93
-            ))
-        }
+        recordRep(formScore: 92)
     }
 
     func purchaseOrEquip(_ item: OutfitItem) {
@@ -194,7 +278,10 @@ final class AppModel {
         currentFormScore = formScore
         totalEnergy += 10
         xp += 10
-        coachCue = currentReps < currentTarget ? "Valid rep — \(currentTarget - currentReps) remaining" : "Landmark powered up!"
+        let successNoun = activeExercise == .plank ? "hold second" : "valid rep"
+        coachCue = currentReps < currentTarget
+            ? "\(successNoun.capitalized) — \(currentTarget - currentReps) remaining"
+            : "Landmark powered up!"
         if currentReps >= currentTarget {
             missionComplete = true
             if let id = currentMission?.id {

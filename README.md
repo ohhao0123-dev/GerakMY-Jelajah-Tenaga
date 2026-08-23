@@ -7,10 +7,10 @@ GerakMY is a native iOS 17 SwiftUI prototype for the “AI for a Better Malaysia
 - A four-step first-run tutorial followed by a three-rep, Simulator-safe trial round.
 - MapKit mission trail across Kuala Lumpur, Melaka, Pulau Pinang, Sabah, and Sarawak.
 - AVFoundation camera capture with Vision human-body pose detection, processed on-device.
-- A deterministic squat state machine that requires standing, controlled descent, valid depth, bilateral balance, torso alignment, and a return to standing. Shallow or poorly framed movement is rejected.
+- Deterministic exercise state machines for squat, lunge, jumping jack, leg raise, and plank. Dynamic exercises require a complete movement cycle; plank progress requires sustained straight-body alignment. Shallow, incomplete, or poorly framed movement is rejected.
 - Live detection diagnostics show pose-lock state, visible-joint count, framing guidance, and knee angle instead of failing silently.
 - Device-aware portrait camera rotation, with an in-session front/back camera switcher.
-- A light-mode mission control panel with selectable Squat, Sumo Squat, and Chair Squat positions plus an on-camera correct-form reference.
+- A light-mode mission control panel with five selectable exercises and matching on-camera correct-form references.
 - Malay, English, and Mandarin coaching. Rejected form is latched for the whole movement, produces no rep, and announces a retry through Azure Speech with an offline iOS voice fallback.
 - Staged landmark construction/power-up animation driven by verified rep progress.
 - Simulator-safe demo button, so the pitch still works without a camera or network.
@@ -25,7 +25,7 @@ GerakMY is a native iOS 17 SwiftUI prototype for the “AI for a Better Malaysia
 2. Select the **GerakMY** target, then choose your Apple Development Team under Signing & Capabilities.
 3. Choose an iPhone running iOS 17 or later and press Run.
 4. On a real iPhone, allow camera access, place the phone upright, and step back until the app reports **Pose locked**. Use the camera-rotate button to change between front and back cameras. On Simulator, use **DEMO** and tap **Simulate squat**; Simulator results do not validate live pose detection.
-5. Run `GerakMYTests` to verify the rep counter rejects shallow and incomplete movement.
+5. Run `GerakMYTests` to verify squat rejection plus lunge, jumping-jack, leg-raise, and plank detection cycles.
 
 ### Azure Speech coaching
 
@@ -64,7 +64,7 @@ No reference artwork, layouts, names, or assets are copied.
 
 ## Gym Mentor AI adaptation
 
-The app does not embed the referenced Python/Streamlit runtime. It adapts its useful, deterministic squat mechanics for native iOS: a 100-degree depth threshold, a 160-degree standing threshold, visibility gating, bilateral knee comparison, and torso-alignment feedback. Apple Vision supplies body landmarks locally, and GerakMY's own Swift state machine remains the authority for verified reps. See `THIRD_PARTY_NOTICES.md` for attribution.
+The app does not embed the referenced Python/Streamlit runtime. It adapts useful deterministic movement mechanics for native iOS: squat and lunge joint angles, jumping-jack wrist/ankle states, leg-raise alignment, plank body-line holds, visibility gating, bilateral comparison, and torso feedback. Apple Vision supplies body landmarks locally, and GerakMY's own Swift state machines remain the authority for verified progress. See `THIRD_PARTY_NOTICES.md` for attribution.
 
 The native implementation was further checked against Apple documentation and the MIT-licensed RepCounterSDK Swift reference. The resulting camera path uses upright portrait pixel buffers, Vision-native YUV input where supported, bilateral lower-body landmarks, and hysteresis-style state transitions. See `POSE_DETECTION_RESEARCH.md` for the decision record and physical-device test protocol.
 

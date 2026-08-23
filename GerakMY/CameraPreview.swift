@@ -83,6 +83,8 @@ struct PoseSkeletonOverlay: View {
 
     private let connections: [(PoseJoint, PoseJoint)] = [
         (.neck, .leftShoulder), (.neck, .rightShoulder),
+        (.leftShoulder, .leftElbow), (.leftElbow, .leftWrist),
+        (.rightShoulder, .rightElbow), (.rightElbow, .rightWrist),
         (.neck, .root),
         (.root, .leftHip), (.root, .rightHip),
         (.leftHip, .leftKnee), (.leftKnee, .leftAnkle),
