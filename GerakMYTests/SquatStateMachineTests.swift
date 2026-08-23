@@ -6,7 +6,7 @@ final class SquatStateMachineTests: XCTestCase {
         var machine = SquatStateMachine()
         let angles: [Double] = [168, 168, 168, 140, 118, 100, 98, 98, 120, 145, 162, 164, 166]
         let events = angles.map { angle in
-            machine.consume(.init(kneeAngle: angle, confidence: 0.92, fullBodyVisible: true, kneeTrackingScore: 0.9))
+            machine.consume(measurement(angle: angle))
         }
         XCTAssertEqual(events.filter { if case .validRep = $0 { true } else { false } }.count, 1)
     }
@@ -15,14 +15,36 @@ final class SquatStateMachineTests: XCTestCase {
         var machine = SquatStateMachine()
         let angles: [Double] = [168, 168, 168, 145, 132, 124, 132, 150, 164, 166, 168]
         let events = angles.map { angle in
-            machine.consume(.init(kneeAngle: angle, confidence: 0.94, fullBodyVisible: true, kneeTrackingScore: 0.9))
+            machine.consume(measurement(angle: angle, confidence: 0.94))
         }
         XCTAssertFalse(events.contains { if case .validRep = $0 { true } else { false } })
     }
 
     func testRejectsFramesWithoutFullBody() {
         var machine = SquatStateMachine()
-        let event = machine.consume(.init(kneeAngle: 95, confidence: 0.9, fullBodyVisible: false, kneeTrackingScore: 0.9))
+        let event = machine.consume(measurement(angle: 95, fullBodyVisible: false))
         XCTAssertEqual(event, .cue("Step back until your hips, knees and ankles are visible"))
+    }
+
+    func testRejectsAsymmetricSquat() {
+        var machine = SquatStateMachine()
+        let event = machine.consume(measurement(angle: 95, bilateralSymmetryScore: 0.4))
+        XCTAssertEqual(event, .cue("Balance your weight evenly between both legs"))
+    }
+
+    private func measurement(
+        angle: Double,
+        confidence: Double = 0.92,
+        fullBodyVisible: Bool = true,
+        bilateralSymmetryScore: Double = 0.9
+    ) -> SquatMeasurement {
+        .init(
+            kneeAngle: angle,
+            confidence: confidence,
+            fullBodyVisible: fullBodyVisible,
+            kneeTrackingScore: 0.9,
+            torsoAlignmentScore: 0.9,
+            bilateralSymmetryScore: bilateralSymmetryScore
+        )
     }
 }

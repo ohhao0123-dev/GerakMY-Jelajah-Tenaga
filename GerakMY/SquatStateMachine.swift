@@ -21,9 +21,9 @@ struct SquatStateMachine {
     private var depthReached = false
     private var formSamples: [Double] = []
 
-    private let minimumConfidence = 0.55
-    private let standingAngle = 158.0
-    private let depthAngle = 108.0
+    private let minimumConfidence = 0.70
+    private let standingAngle = 160.0
+    private let depthAngle = 100.0
     private let requiredStableFrames = 3
 
     mutating func reset() {
@@ -48,8 +48,14 @@ struct SquatStateMachine {
         guard measurement.kneeTrackingScore >= 0.58 else {
             return .cue("Keep your knees tracking over your toes")
         }
+        guard measurement.torsoAlignmentScore >= 0.55 else {
+            return .cue("Keep your torso tall and centred")
+        }
+        guard measurement.bilateralSymmetryScore >= 0.55 else {
+            return .cue("Balance your weight evenly between both legs")
+        }
 
-        formSamples.append((measurement.confidence + measurement.kneeTrackingScore) / 2)
+        formSamples.append(Double(measurement.biomechanicalFormScore) / 100)
         if formSamples.count > 30 { formSamples.removeFirst() }
 
         switch phase {

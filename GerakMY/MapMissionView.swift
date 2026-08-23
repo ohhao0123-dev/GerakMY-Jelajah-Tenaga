@@ -4,6 +4,7 @@ import SwiftUI
 struct MapMissionView: View {
     @Bindable var model: AppModel
     @State private var selectedMission: LandmarkMission?
+    @State private var pendingMission: LandmarkMission?
     @State private var cameraPosition: MapCameraPosition = .region(
         MKCoordinateRegion(
             center: CLLocationCoordinate2D(latitude: 4.2, longitude: 109.2),
@@ -55,14 +56,22 @@ struct MapMissionView: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
-        .sheet(item: $selectedMission) { mission in
-            MissionBriefView(model: model, mission: mission)
+        .sheet(item: $selectedMission, onDismiss: launchPendingMission) { mission in
+            MissionBriefView(model: model, mission: mission) {
+                pendingMission = mission
+            }
                 .presentationDetents([.medium])
                 .presentationDragIndicator(.visible)
         }
         .fullScreenCover(item: $model.currentMission) { mission in
             SquatMissionView(model: model, mission: mission)
         }
+    }
+
+    private func launchPendingMission() {
+        guard let mission = pendingMission else { return }
+        pendingMission = nil
+        model.begin(mission)
     }
 }
 
@@ -114,6 +123,7 @@ private struct MissionBriefView: View {
     @Environment(\.dismiss) private var dismiss
     @Bindable var model: AppModel
     let mission: LandmarkMission
+    let requestStart: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -140,11 +150,8 @@ private struct MissionBriefView: View {
             }
 
             Button("Start camera mission") {
+                requestStart()
                 dismiss()
-                Task { @MainActor in
-                    try? await Task.sleep(for: .milliseconds(220))
-                    model.begin(mission)
-                }
             }
             .buttonStyle(GerakPrimaryButtonStyle())
         }

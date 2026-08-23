@@ -25,10 +25,9 @@ struct SquatMissionView: View {
         .task {
             camera.onMeasurement = { measurement in
                 model.process(measurement)
-                if model.missionComplete { complete() }
             }
-            await camera.requestAndStart()
-            if camera.authorizationDenied { demoMode = true }
+            let outcome = await camera.requestAndStart()
+            if outcome != .running { demoMode = true }
         }
         .task {
             while secondsRemaining > 0, !model.missionComplete {
@@ -91,7 +90,7 @@ struct SquatMissionView: View {
 
     private var cameraStage: some View {
         ZStack {
-            if demoMode || camera.authorizationDenied {
+            if demoMode || camera.authorizationDenied || camera.cameraUnavailable {
                 PowerUpLandmarkView(progress: model.missionProgress)
             } else {
                 CameraPreview(session: camera.session)
@@ -103,7 +102,7 @@ struct SquatMissionView: View {
             VStack {
                 Spacer()
                 if demoMode {
-                    Text("Simulator-safe demo sensor")
+                    Text(camera.cameraUnavailable ? "No camera device · demo sensor" : "Simulator-safe demo sensor")
                         .font(.caption.weight(.bold))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
@@ -246,7 +245,12 @@ private struct MissionResultView: View {
             HStack {
                 ResultMetric(value: "\(model.currentReps)", label: "valid reps")
                 ResultMetric(value: "\(model.currentFormScore)%", label: "form")
-                ResultMetric(value: "+\(model.currentReps * 10)", label: "XP")
+                ResultMetric(value: "+25", label: "Wau tokens")
+            }
+            if model.missionComplete {
+                Label("LencanaMY unlocked: \(RewardBadge.catalogue.first(where: { $0.id == mission.id })?.name ?? mission.name)", systemImage: "medal.fill")
+                    .font(.headline)
+                    .foregroundStyle(GerakTheme.forest)
             }
             Button("Return to Malaysia map", action: finish)
                 .buttonStyle(GerakPrimaryButtonStyle())

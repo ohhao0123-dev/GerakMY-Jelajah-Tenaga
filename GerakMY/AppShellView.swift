@@ -18,6 +18,12 @@ struct AppShellView: View {
             .tag(AppTab.progress)
 
             NavigationStack {
+                CommunityView(model: model)
+            }
+            .tabItem { Label("Community", systemImage: "person.3.fill") }
+            .tag(AppTab.community)
+
+            NavigationStack {
                 StateImpactView(model: model)
             }
             .tabItem { Label("Malaysia", systemImage: "building.columns.fill") }

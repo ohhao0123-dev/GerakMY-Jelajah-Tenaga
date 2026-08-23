@@ -4,12 +4,16 @@ GerakMY is a native iOS 17 SwiftUI prototype for the “AI for a Better Malaysia
 
 ## What is implemented
 
+- A four-step first-run tutorial followed by a three-rep, Simulator-safe trial round.
 - MapKit mission trail across Kuala Lumpur, Melaka, Pulau Pinang, Sabah, and Sarawak.
 - AVFoundation camera capture with Vision human-body pose detection, processed on-device.
-- A deterministic squat state machine that requires standing, controlled descent, valid depth, and a return to standing. Shallow or poorly framed movement is rejected.
+- A deterministic squat state machine that requires standing, controlled descent, valid depth, bilateral balance, torso alignment, and a return to standing. Shallow or poorly framed movement is rejected.
 - Staged landmark construction/power-up animation driven by verified rep progress.
 - Simulator-safe demo button, so the pitch still works without a camera or network.
-- Population-normalized state leaderboard using official 2026 state population figures from data.gov.my. Completion counts are clearly marked as demo fixtures.
+- A check-in calendar, weekly activity chart, and persistent-looking prototype progress state.
+- Population-normalized participation and population charts using official 2026 state population figures from data.gov.my. Completion counts are clearly marked as demo fixtures.
+- Community event discovery, join/leave interactions, a safe hosting draft, friend discovery mock-ups, and a working promo share link. Nearby people and events are labelled as prototype data.
+- **LencanaMY** achievement badges, **Wau** reward tokens, and a **Rakan Gerak** fitting room with Malaysian-inspired outfits.
 
 ## Build and run
 
@@ -18,6 +22,8 @@ GerakMY is a native iOS 17 SwiftUI prototype for the “AI for a Better Malaysia
 3. Choose an iPhone running iOS 17 or later and press Run.
 4. On a real iPhone, allow camera access and keep the full body visible. On Simulator, tap **LIVE** to switch to **DEMO**, then tap **Simulate squat**.
 5. Run `GerakMYTests` to verify the rep counter rejects shallow and incomplete movement.
+
+To replay onboarding during testing, delete the app from the Simulator/device and run again. The completion flag is stored with `AppStorage`.
 
 From Terminal on that Mac, the equivalent validation command is:
 
@@ -43,6 +49,10 @@ Keep ModelScope and OpenClaw credentials on the orchestration server or in devel
 
 No reference artwork, layouts, names, or assets are copied.
 
+## Gym Mentor AI adaptation
+
+The app does not embed the referenced Python/Streamlit runtime. It adapts its useful, deterministic squat mechanics for native iOS: a 100-degree depth threshold, a 160-degree standing threshold, visibility gating, bilateral knee comparison, and torso-alignment feedback. Apple Vision supplies body landmarks locally, and GerakMY's own Swift state machine remains the authority for verified reps. See `THIRD_PARTY_NOTICES.md` for attribution.
+
 ## Evidence boundary
 
-Population source: [Population Table: States — data.gov.my](https://data.gov.my/data-catalogue/population_state), licensed CC BY 4.0. Raw camera frames remain on-device and are not persisted by this prototype.
+Population source: [Population Table: States — data.gov.my](https://data.gov.my/data-catalogue/population_state), Department of Statistics Malaysia, data as of 2026, licensed CC BY 4.0. The app uses rows where sex, age, and ethnicity are all `overall`; population is expressed in thousands. Raw camera frames remain on-device and are not persisted by this prototype.

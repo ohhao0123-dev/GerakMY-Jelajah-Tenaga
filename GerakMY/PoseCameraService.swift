@@ -3,11 +3,18 @@ import CoreGraphics
 import Observation
 import Vision
 
+enum CameraStartOutcome: Sendable, Equatable {
+    case running
+    case permissionDenied
+    case unavailable
+}
+
 @Observable
 final class PoseCameraService: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, @unchecked Sendable {
     let session = AVCaptureSession()
     var isRunning = false
     var authorizationDenied = false
+    var cameraUnavailable = false
     var latestJoints: [PoseJoint: CGPoint] = [:]
     var onMeasurement: ((SquatMeasurement) -> Void)?
 
@@ -17,7 +24,7 @@ final class PoseCameraService: NSObject, AVCaptureVideoDataOutputSampleBufferDel
     @ObservationIgnored private var configured = false
     @ObservationIgnored private var frameCounter = 0
 
-    func requestAndStart() async {
+    func requestAndStart() async -> CameraStartOutcome {
         let granted: Bool
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized:
@@ -30,10 +37,21 @@ final class PoseCameraService: NSObject, AVCaptureVideoDataOutputSampleBufferDel
 
         guard granted else {
             await MainActor.run { authorizationDenied = true }
-            return
+            return .permissionDenied
         }
-        sessionQueue.async { [weak self] in
-            self?.configureAndStart()
+
+        return await withCheckedContinuation { continuation in
+            sessionQueue.async { [weak self] in
+                guard let self else {
+                    continuation.resume(returning: .unavailable)
+                    return
+                }
+                let started = self.configureAndStart()
+                DispatchQueue.main.async {
+                    self.cameraUnavailable = !started
+                    continuation.resume(returning: started ? .running : .unavailable)
+                }
+            }
         }
     }
 
@@ -45,7 +63,7 @@ final class PoseCameraService: NSObject, AVCaptureVideoDataOutputSampleBufferDel
         }
     }
 
-    private func configureAndStart() {
+    private func configureAndStart() -> Bool {
         if !configured {
             session.beginConfiguration()
             session.sessionPreset = .high
@@ -56,8 +74,7 @@ final class PoseCameraService: NSObject, AVCaptureVideoDataOutputSampleBufferDel
                 session.canAddInput(input)
             else {
                 session.commitConfiguration()
-                DispatchQueue.main.async { self.authorizationDenied = true }
-                return
+                return false
             }
             session.addInput(input)
 
@@ -67,7 +84,7 @@ final class PoseCameraService: NSObject, AVCaptureVideoDataOutputSampleBufferDel
             output.setSampleBufferDelegate(self, queue: visionQueue)
             guard session.canAddOutput(output) else {
                 session.commitConfiguration()
-                return
+                return false
             }
             session.addOutput(output)
             if let connection = output.connection(with: .video), connection.isVideoMirroringSupported {
@@ -77,9 +94,10 @@ final class PoseCameraService: NSObject, AVCaptureVideoDataOutputSampleBufferDel
             configured = true
         }
 
-        guard !session.isRunning else { return }
-        session.startRunning()
-        DispatchQueue.main.async { self.isRunning = true }
+        if !session.isRunning { session.startRunning() }
+        let running = session.isRunning
+        DispatchQueue.main.async { self.isRunning = running }
+        return running
     }
 
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
@@ -136,6 +154,14 @@ final class PoseCameraService: NSObject, AVCaptureVideoDataOutputSampleBufferDel
         ].compactMap { $0 }
         guard !angles.isEmpty else { return nil }
 
+        let torsoAlignment = torsoAlignmentScore(joints: joints)
+        let symmetry: Double
+        if angles.count == 2 {
+            symmetry = max(0, min(1, 1 - abs(angles[0] - angles[1]) / 35))
+        } else {
+            symmetry = 0.72
+        }
+
         let fullBody = [.leftHip, .rightHip, .leftKnee, .rightKnee, .leftAnkle, .rightAnkle]
             .allSatisfy { joints[$0] != nil }
         let kneeTracking = trackingScore(joints: joints)
@@ -144,7 +170,9 @@ final class PoseCameraService: NSObject, AVCaptureVideoDataOutputSampleBufferDel
             kneeAngle: angles.reduce(0, +) / Double(angles.count),
             confidence: confidence,
             fullBodyVisible: fullBody,
-            kneeTrackingScore: kneeTracking
+            kneeTrackingScore: kneeTracking,
+            torsoAlignmentScore: torsoAlignment,
+            bilateralSymmetryScore: symmetry
         )
         return (joints, measurement)
     }
@@ -158,5 +186,20 @@ final class PoseCameraService: NSObject, AVCaptureVideoDataOutputSampleBufferDel
         guard !offsets.isEmpty else { return 0.5 }
         let meanOffset = offsets.reduce(0, +) / Double(offsets.count)
         return max(0, min(1, 1 - meanOffset * 4))
+    }
+
+    private static func torsoAlignmentScore(joints: [PoseJoint: CGPoint]) -> Double {
+        guard
+            let leftShoulder = joints[.leftShoulder], let rightShoulder = joints[.rightShoulder],
+            let leftHip = joints[.leftHip], let rightHip = joints[.rightHip]
+        else { return 0.65 }
+
+        let shoulder = CGPoint(x: (leftShoulder.x + rightShoulder.x) / 2, y: (leftShoulder.y + rightShoulder.y) / 2)
+        let hip = CGPoint(x: (leftHip.x + rightHip.x) / 2, y: (leftHip.y + rightHip.y) / 2)
+        let deviationDegrees = atan2(abs(shoulder.x - hip.x), abs(shoulder.y - hip.y)) * 180 / .pi
+        if deviationDegrees <= 18 { return 1 }
+        if deviationDegrees <= 28 { return 0.8 }
+        if deviationDegrees <= 35 { return 0.6 }
+        return max(0.3, 1 - (deviationDegrees - 18) * 0.025)
     }
 }

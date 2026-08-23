@@ -5,6 +5,7 @@ import Observation
 enum AppTab: Hashable {
     case map
     case progress
+    case community
     case impact
 }
 
@@ -44,6 +45,61 @@ struct SquatMeasurement: Sendable {
     let confidence: Double
     let fullBodyVisible: Bool
     let kneeTrackingScore: Double
+    let torsoAlignmentScore: Double
+    let bilateralSymmetryScore: Double
+
+    var biomechanicalFormScore: Int {
+        let weighted = confidence * 0.20
+            + kneeTrackingScore * 0.30
+            + torsoAlignmentScore * 0.25
+            + bilateralSymmetryScore * 0.25
+        return Int((max(0, min(1, weighted)) * 100).rounded())
+    }
+}
+
+struct MovementEvent: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let venue: String
+    let distance: String
+    let dateLabel: String
+    let participants: Int
+    let capacity: Int
+    let systemImage: String
+}
+
+struct RewardBadge: Identifiable, Hashable {
+    let id: String
+    let name: String
+    let subtitle: String
+    let systemImage: String
+    let colorName: String
+}
+
+struct OutfitItem: Identifiable, Hashable {
+    let id: String
+    let name: String
+    let price: Int
+    let systemImage: String
+}
+
+extension RewardBadge {
+    static let catalogue: [RewardBadge] = [
+        .init(id: "dataran", name: "Merdeka Mover", subtitle: "Restore Dataran Merdeka", systemImage: "flag.fill", colorName: "red"),
+        .init(id: "stadthuys", name: "Melaka Momentum", subtitle: "Restore Stadthuys", systemImage: "building.2.fill", colorName: "orange"),
+        .init(id: "penang", name: "Hill Climber", subtitle: "Restore Penang Hill", systemImage: "cablecar.fill", colorName: "green"),
+        .init(id: "kinabalu", name: "Kinabalu Strong", subtitle: "Restore Mount Kinabalu", systemImage: "mountain.2.fill", colorName: "blue"),
+        .init(id: "kuching", name: "Borneo Flow", subtitle: "Restore Kuching Waterfront", systemImage: "water.waves", colorName: "teal")
+    ]
+}
+
+extension OutfitItem {
+    static let catalogue: [OutfitItem] = [
+        .init(id: "batik", name: "Batik Active Tee", price: 30, systemImage: "tshirt.fill"),
+        .init(id: "hibiscus", name: "Bunga Raya Band", price: 45, systemImage: "camera.macro"),
+        .init(id: "songket", name: "Songket Sash", price: 70, systemImage: "rectangle.portrait.fill"),
+        .init(id: "wau", name: "Wau Bulan Cape", price: 100, systemImage: "wind")
+    ]
 }
 
 @MainActor
@@ -55,6 +111,7 @@ final class AppModel {
     var xp = 360
     var streakDays = 4
     var weeklyActiveMinutes = 18
+    var wauTokens = 45
     var currentMission: LandmarkMission?
     var currentReps = 0
     var currentFormScore = 0
@@ -62,6 +119,11 @@ final class AppModel {
     var missionComplete = false
     var missionStartedAt: Date?
     var completedMissionIDs: Set<String> = []
+    var earnedBadgeIDs: Set<String> = []
+    var ownedOutfitIDs: Set<String> = ["batik"]
+    var equippedOutfitID = "batik"
+    var joinedEventIDs: Set<String> = []
+    var checkInDates: [Date] = AppModel.seedCheckIns()
     private var squatMachine = SquatStateMachine()
 
     var currentTarget: Int { currentMission?.targetReps ?? 12 }
@@ -83,7 +145,7 @@ final class AppModel {
 
     func process(_ measurement: SquatMeasurement) {
         let event = squatMachine.consume(measurement)
-        currentFormScore = Int((measurement.confidence * 100).rounded())
+        currentFormScore = measurement.biomechanicalFormScore
         switch event {
         case .none:
             break
@@ -97,7 +159,32 @@ final class AppModel {
     func simulateRep() {
         let sequence: [Double] = [168, 166, 160, 138, 118, 98, 94, 96, 122, 148, 162, 168, 170]
         for angle in sequence {
-            process(.init(kneeAngle: angle, confidence: 0.92, fullBodyVisible: true, kneeTrackingScore: 0.91))
+            process(.init(
+                kneeAngle: angle,
+                confidence: 0.92,
+                fullBodyVisible: true,
+                kneeTrackingScore: 0.91,
+                torsoAlignmentScore: 0.94,
+                bilateralSymmetryScore: 0.93
+            ))
+        }
+    }
+
+    func purchaseOrEquip(_ item: OutfitItem) {
+        if ownedOutfitIDs.contains(item.id) {
+            equippedOutfitID = item.id
+        } else if wauTokens >= item.price {
+            wauTokens -= item.price
+            ownedOutfitIDs.insert(item.id)
+            equippedOutfitID = item.id
+        }
+    }
+
+    func toggleEvent(_ event: MovementEvent) {
+        if joinedEventIDs.contains(event.id) {
+            joinedEventIDs.remove(event.id)
+        } else {
+            joinedEventIDs.insert(event.id)
         }
     }
 
@@ -110,8 +197,21 @@ final class AppModel {
         coachCue = currentReps < currentTarget ? "Valid rep — \(currentTarget - currentReps) remaining" : "Landmark powered up!"
         if currentReps >= currentTarget {
             missionComplete = true
-            if let id = currentMission?.id { completedMissionIDs.insert(id) }
+            if let id = currentMission?.id {
+                completedMissionIDs.insert(id)
+                earnedBadgeIDs.insert(id)
+            }
+            wauTokens += 25
+            let today = Calendar.current.startOfDay(for: .now)
+            if !checkInDates.contains(where: { Calendar.current.isDate($0, inSameDayAs: today) }) {
+                checkInDates.append(today)
+            }
             weeklyActiveMinutes += 1
         }
+    }
+
+    private static func seedCheckIns() -> [Date] {
+        let calendar = Calendar.current
+        return [1, 3, 5, 8, 11, 15].compactMap { calendar.date(byAdding: .day, value: -$0, to: .now) }
     }
 }

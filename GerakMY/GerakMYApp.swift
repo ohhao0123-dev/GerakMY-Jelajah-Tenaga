@@ -3,11 +3,17 @@ import SwiftUI
 @main
 struct GerakMYApp: App {
     @State private var appModel = AppModel()
+    @AppStorage("gerakmy.hasCompletedTutorial") private var hasCompletedTutorial = false
 
     var body: some Scene {
         WindowGroup {
-            AppShellView(model: appModel)
-                .preferredColorScheme(.dark)
+            Group {
+                if hasCompletedTutorial {
+                    AppShellView(model: appModel)
+                } else {
+                    OnboardingFlowView(model: appModel, isComplete: $hasCompletedTutorial)
+                }
+            }
         }
     }
 }
