@@ -11,25 +11,30 @@ final class ExerciseStateMachineTests: XCTestCase {
         XCTAssertEqual(validCount(events), 1)
     }
 
-    func testCountsJumpingJackCycle() {
+    func testLegRaiseAwardsOneSecondAfterStableFrames() {
         var machine = ExerciseStateMachine()
-        let events = [jumpingJackFrame(open: false), jumpingJackFrame(open: true), jumpingJackFrame(open: false)].map {
-            machine.consume($0, exercise: .jumpingJack)
-        }
-        XCTAssertEqual(validCount(events), 1)
-    }
-
-    func testCountsLegRaiseCycle() {
-        var machine = ExerciseStateMachine()
-        let events = [legRaiseFrame(raised: false), legRaiseFrame(raised: true), legRaiseFrame(raised: false)].map {
-            machine.consume($0, exercise: .legRaise)
+        let events = [0.0, 0.4, 0.9, 1.0].map {
+            machine.consume(legRaiseFrame(raised: true, capturedAt: $0), exercise: .legRaise)
         }
         XCTAssertEqual(validCount(events), 1)
     }
 
     func testPlankAwardsOneSecondAfterStableFrames() {
         var machine = ExerciseStateMachine()
-        let events = (0..<15).map { _ in machine.consume(plankFrame(), exercise: .plank) }
+        let events = [0.0, 0.5, 1.0].map {
+            machine.consume(plankFrame(capturedAt: $0), exercise: .plank)
+        }
+        XCTAssertEqual(validCount(events), 1)
+    }
+
+    func testTimedHoldResetsWhenFormationBreaks() {
+        var machine = ExerciseStateMachine()
+        let events = [
+            machine.consume(legRaiseFrame(raised: true, capturedAt: 0), exercise: .legRaise),
+            machine.consume(legRaiseFrame(raised: false, capturedAt: 0.8), exercise: .legRaise),
+            machine.consume(legRaiseFrame(raised: true, capturedAt: 1.1), exercise: .legRaise),
+            machine.consume(legRaiseFrame(raised: true, capturedAt: 2.1), exercise: .legRaise)
+        ]
         XCTAssertEqual(validCount(events), 1)
     }
 
@@ -53,18 +58,7 @@ final class ExerciseStateMachineTests: XCTestCase {
         ])
     }
 
-    private func jumpingJackFrame(open: Bool) -> PoseFrameMeasurement {
-        frame([
-            .neck: .init(x: 0.50, y: 0.82),
-            .leftShoulder: .init(x: 0.40, y: 0.72), .rightShoulder: .init(x: 0.60, y: 0.72),
-            .leftWrist: .init(x: open ? 0.32 : 0.40, y: open ? 0.94 : 0.50),
-            .rightWrist: .init(x: open ? 0.68 : 0.60, y: open ? 0.94 : 0.50),
-            .leftAnkle: .init(x: open ? 0.28 : 0.46, y: 0.20),
-            .rightAnkle: .init(x: open ? 0.72 : 0.54, y: 0.20)
-        ])
-    }
-
-    private func legRaiseFrame(raised: Bool) -> PoseFrameMeasurement {
+    private func legRaiseFrame(raised: Bool, capturedAt: TimeInterval = 0) -> PoseFrameMeasurement {
         frame([
             .leftShoulder: .init(x: 0.18, y: 0.50), .rightShoulder: .init(x: 0.22, y: 0.50),
             .leftHip: .init(x: 0.38, y: 0.50), .rightHip: .init(x: 0.42, y: 0.50),
@@ -72,19 +66,19 @@ final class ExerciseStateMachineTests: XCTestCase {
             .rightKnee: .init(x: raised ? 0.42 : 0.62, y: raised ? 0.70 : 0.50),
             .leftAnkle: .init(x: raised ? 0.38 : 0.78, y: raised ? 0.90 : 0.50),
             .rightAnkle: .init(x: raised ? 0.42 : 0.82, y: raised ? 0.90 : 0.50)
-        ])
+        ], capturedAt: capturedAt)
     }
 
-    private func plankFrame() -> PoseFrameMeasurement {
+    private func plankFrame(capturedAt: TimeInterval = 0) -> PoseFrameMeasurement {
         frame([
             .leftShoulder: .init(x: 0.24, y: 0.56), .rightShoulder: .init(x: 0.24, y: 0.52),
             .leftHip: .init(x: 0.50, y: 0.54), .rightHip: .init(x: 0.50, y: 0.50),
             .leftKnee: .init(x: 0.65, y: 0.52), .rightKnee: .init(x: 0.65, y: 0.48),
             .leftAnkle: .init(x: 0.80, y: 0.50), .rightAnkle: .init(x: 0.80, y: 0.46)
-        ])
+        ], capturedAt: capturedAt)
     }
 
-    private func frame(_ joints: [PoseJoint: CGPoint]) -> PoseFrameMeasurement {
+    private func frame(_ joints: [PoseJoint: CGPoint], capturedAt: TimeInterval = 0) -> PoseFrameMeasurement {
         .init(
             joints: joints,
             squat: .init(
@@ -94,7 +88,8 @@ final class ExerciseStateMachineTests: XCTestCase {
                 kneeTrackingScore: 0.9,
                 torsoAlignmentScore: 0.9,
                 bilateralSymmetryScore: 0.9
-            )
+            ),
+            capturedAt: capturedAt
         )
     }
 }

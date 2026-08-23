@@ -47,7 +47,6 @@ enum ExerciseType: String, CaseIterable, Identifiable, Sendable {
     case squat
     case lunge
     case plank
-    case jumpingJack
     case legRaise
 
     var id: Self { self }
@@ -57,7 +56,6 @@ enum ExerciseType: String, CaseIterable, Identifiable, Sendable {
         case .squat: "Squat"
         case .lunge: "Lunge"
         case .plank: "Plank"
-        case .jumpingJack: "Jumping Jack"
         case .legRaise: "Leg Raise"
         }
     }
@@ -67,8 +65,7 @@ enum ExerciseType: String, CaseIterable, Identifiable, Sendable {
         case .squat: "Feet shoulder-width apart · chest tall"
         case .lunge: "Split stance · lower both knees with control"
         case .plank: "Shoulders, hips and ankles in one straight line"
-        case .jumpingJack: "Raise both hands as your feet jump apart"
-        case .legRaise: "Lie side-on · keep both legs long and together"
+        case .legRaise: "Lie side-on · hold both legs raised and straight"
         }
     }
 
@@ -77,7 +74,6 @@ enum ExerciseType: String, CaseIterable, Identifiable, Sendable {
         case .squat: "figure.strengthtraining.traditional"
         case .lunge: "figure.step.training"
         case .plank: "figure.core.training"
-        case .jumpingJack: "figure.jumprope"
         case .legRaise: "figure.cooldown"
         }
     }
@@ -87,12 +83,12 @@ enum ExerciseType: String, CaseIterable, Identifiable, Sendable {
         case .squat: "Squat"
         case .lunge: "Lunge"
         case .plank: "Plank"
-        case .jumpingJack: "JumpingJack"
         case .legRaise: "LegRaise"
         }
     }
 
-    var metricLabel: String { self == .plank ? "HOLD SEC" : "VALID REPS" }
+    var isTimed: Bool { self == .plank || self == .legRaise }
+    var metricLabel: String { isTimed ? "DURATION" : "VALID REPS" }
 }
 
 struct SquatMeasurement: Sendable {
@@ -115,6 +111,17 @@ struct SquatMeasurement: Sendable {
 struct PoseFrameMeasurement: Sendable {
     let joints: [PoseJoint: CGPoint]
     let squat: SquatMeasurement
+    let capturedAt: TimeInterval
+
+    init(
+        joints: [PoseJoint: CGPoint],
+        squat: SquatMeasurement,
+        capturedAt: TimeInterval = ProcessInfo.processInfo.systemUptime
+    ) {
+        self.joints = joints
+        self.squat = squat
+        self.capturedAt = capturedAt
+    }
 
     func angle(_ first: PoseJoint, _ vertex: PoseJoint, _ third: PoseJoint) -> Double? {
         guard let a = joints[first], let b = joints[vertex], let c = joints[third] else { return nil }
@@ -278,7 +285,7 @@ final class AppModel {
         currentFormScore = formScore
         totalEnergy += 10
         xp += 10
-        let successNoun = activeExercise == .plank ? "hold second" : "valid rep"
+        let successNoun = activeExercise.isTimed ? "hold second" : "valid rep"
         coachCue = currentReps < currentTarget
             ? "\(successNoun.capitalized) — \(currentTarget - currentReps) remaining"
             : "Landmark powered up!"

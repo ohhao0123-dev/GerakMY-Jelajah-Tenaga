@@ -13,6 +13,7 @@ struct SquatMissionView: View {
     @State private var showResult = false
     @State private var selectedExercise: ExerciseType = .squat
     @State private var coachLanguage: CoachLanguage = .malay
+    @State private var enlargedExercise: ExerciseType?
 
     var body: some View {
         ZStack {
@@ -50,6 +51,9 @@ struct SquatMissionView: View {
         .onDisappear {
             camera.stop()
             speechCoach.stop()
+        }
+        .sheet(item: $enlargedExercise) { exercise in
+            ExerciseReferenceSheet(exercise: exercise)
         }
         .sheet(isPresented: $showResult) {
             MissionResultView(model: model, mission: mission) {
@@ -153,7 +157,9 @@ struct SquatMissionView: View {
 
                     HStack {
                         Spacer()
-                        CorrectFormReferenceCard(exercise: selectedExercise)
+                        CorrectFormReferenceCard(exercise: selectedExercise) {
+                            enlargedExercise = selectedExercise
+                        }
                     }
                     .padding(.trailing, 12)
                 }
@@ -190,12 +196,7 @@ struct SquatMissionView: View {
 
     private var positionSelector: some View {
         HStack(spacing: 12) {
-            Image(systemName: selectedExercise.systemImage)
-                .font(.title3.weight(.bold))
-                .foregroundStyle(GerakTheme.hibiscus)
-                .frame(width: 38, height: 38)
-                .background(GerakTheme.hibiscus.opacity(0.10))
-                .clipShape(RoundedRectangle(cornerRadius: 8))
+            ExerciseThumbnail(exercise: selectedExercise, size: 38)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("EXERCISE")
@@ -209,13 +210,24 @@ struct SquatMissionView: View {
             Spacer()
 
             Menu {
-                Picker("Exercise", selection: $selectedExercise) {
-                    ForEach(ExerciseType.allCases) { exercise in
-                        Label(exercise.title, systemImage: exercise.systemImage).tag(exercise)
+                ForEach(ExerciseType.allCases) { exercise in
+                    Button {
+                        selectedExercise = exercise
+                    } label: {
+                        Label {
+                            Text(exercise.title)
+                        } icon: {
+                            if let image = ExerciseReferenceImageStore.image(for: exercise) {
+                                Image(uiImage: image).renderingMode(.original)
+                            } else {
+                                Image(systemName: exercise.systemImage)
+                            }
+                        }
                     }
                 }
             } label: {
                 HStack(spacing: 6) {
+                    ExerciseThumbnail(exercise: selectedExercise, size: 24)
                     Text(selectedExercise.title).font(.subheadline.weight(.bold))
                     Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.black))
                 }
@@ -276,7 +288,12 @@ struct SquatMissionView: View {
     private var controlPanel: some View {
         VStack(spacing: 12) {
             HStack(spacing: 8) {
-                MissionMetric(label: selectedExercise.metricLabel, value: "\(model.currentReps)/\(model.currentTarget)")
+                MissionMetric(
+                    label: selectedExercise.metricLabel,
+                    value: selectedExercise.isTimed
+                        ? "\(model.currentReps)/\(model.currentTarget)s"
+                        : "\(model.currentReps)/\(model.currentTarget)"
+                )
                 MissionMetric(label: "TENAGA", value: "+\(model.currentReps * 10)")
                 MissionMetric(label: "FORM", value: model.currentFormScore == 0 ? "—" : "\(model.currentFormScore)%")
             }
@@ -360,39 +377,52 @@ private struct MissionMetric: View {
 
 private struct CorrectFormReferenceCard: View {
     let exercise: ExerciseType
+    let onEnlarge: () -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
-            Group {
-                if let referenceImage {
-                    Image(uiImage: referenceImage)
-                        .resizable()
-                        .scaledToFill()
-                } else {
-                    ZStack {
-                        Color.white
-                        VStack(spacing: 5) {
-                            Image(systemName: "figure.strengthtraining.traditional")
-                                .font(.title2)
-                            Text(exercise.title)
-                                .font(.system(size: 8, weight: .black))
+        Button(action: onEnlarge) {
+            VStack(spacing: 0) {
+                Group {
+                    if let referenceImage {
+                        Image(uiImage: referenceImage)
+                            .resizable()
+                            .scaledToFill()
+                    } else {
+                        ZStack {
+                            Color.white
+                            VStack(spacing: 5) {
+                                Image(systemName: "figure.strengthtraining.traditional")
+                                    .font(.title2)
+                                Text(exercise.title)
+                                    .font(.system(size: 8, weight: .black))
+                            }
+                            .foregroundStyle(GerakTheme.hibiscus)
                         }
-                        .foregroundStyle(GerakTheme.hibiscus)
                     }
                 }
+                .frame(width: 92, height: 104)
+                .clipped()
+                Text("TAP TO ENLARGE")
+                    .font(.system(size: 8, weight: .black))
+                    .tracking(0.3)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 5)
+                    .background(.white)
+                    .foregroundStyle(GerakTheme.ink)
             }
-            .frame(width: 92, height: 104)
-            .clipped()
-            Text("CORRECT FORM")
-                .font(.system(size: 9, weight: .black))
-                .tracking(0.4)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 5)
-                .background(.white)
-                .foregroundStyle(GerakTheme.ink)
+            .frame(width: 92)
+            .clipShape(RoundedRectangle(cornerRadius: 9))
+            .overlay(alignment: .topTrailing) {
+                Image(systemName: "arrow.up.left.and.arrow.down.right")
+                    .font(.system(size: 9, weight: .black))
+                    .padding(5)
+                    .foregroundStyle(.white)
+                    .background(.black.opacity(0.72))
+                    .clipShape(Circle())
+                    .padding(4)
+            }
         }
-        .frame(width: 92)
-        .clipShape(RoundedRectangle(cornerRadius: 9))
+        .buttonStyle(.plain)
         .overlay(RoundedRectangle(cornerRadius: 9).stroke(.white, lineWidth: 2))
         .shadow(color: .black.opacity(0.28), radius: 5, y: 2)
         .accessibilityElement(children: .ignore)
@@ -400,16 +430,80 @@ private struct CorrectFormReferenceCard: View {
     }
 
     private var referenceImage: UIImage? {
-        Self.referenceImages[exercise.referenceImageName]
+        ExerciseReferenceImageStore.image(for: exercise)
     }
+}
 
-    private static let referenceImages: [String: UIImage] = ExerciseType.allCases.reduce(into: [:]) { images, exercise in
+private struct ExerciseThumbnail: View {
+    let exercise: ExerciseType
+    let size: CGFloat
+
+    var body: some View {
+        Group {
+            if let image = ExerciseReferenceImageStore.image(for: exercise) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                Image(systemName: exercise.systemImage)
+                    .foregroundStyle(GerakTheme.hibiscus)
+            }
+        }
+        .frame(width: size, height: size)
+        .background(GerakTheme.hibiscus.opacity(0.10))
+        .clipShape(RoundedRectangle(cornerRadius: max(5, size * 0.22)))
+    }
+}
+
+private struct ExerciseReferenceSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let exercise: ExerciseType
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 18) {
+                if let image = ExerciseReferenceImageStore.image(for: exercise) {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFit()
+                        .clipShape(RoundedRectangle(cornerRadius: 18))
+                }
+                VStack(spacing: 6) {
+                    Text(exercise.title)
+                        .font(.title.bold())
+                    Text(exercise.instruction)
+                        .font(.body)
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .padding(20)
+            .background(GerakTheme.paper.ignoresSafeArea())
+            .navigationTitle("Correct formation")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+        .environment(\.colorScheme, .light)
+        .presentationDetents([.large])
+    }
+}
+
+private enum ExerciseReferenceImageStore {
+    private static let images: [String: UIImage] = ExerciseType.allCases.reduce(into: [:]) { images, exercise in
         if let path = Bundle.main.path(forResource: exercise.referenceImageName, ofType: "png"),
            let image = UIImage(contentsOfFile: path) {
             images[exercise.referenceImageName] = image
         } else if let image = UIImage(named: exercise.referenceImageName) {
             images[exercise.referenceImageName] = image
         }
+    }
+
+    static func image(for exercise: ExerciseType) -> UIImage? {
+        images[exercise.referenceImageName]
     }
 }
 
@@ -440,12 +534,12 @@ private struct MissionResultView: View {
                     .font(.largeTitle.bold())
                 Text(model.missionComplete
                      ? "Your \(model.activeExercise.title.lowercased()) mission restored \(mission.name) and added \(model.currentReps * 10) tenaga to \(mission.state)."
-                     : "You completed \(model.currentReps) verified \(model.activeExercise == .plank ? "hold seconds" : "reps"). Your progress is still counted.")
+                     : "You completed \(model.currentReps) verified \(model.activeExercise.isTimed ? "hold seconds" : "reps"). Your progress is still counted.")
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)
             }
             HStack {
-                ResultMetric(value: "\(model.currentReps)", label: model.activeExercise == .plank ? "hold seconds" : "valid reps")
+                ResultMetric(value: "\(model.currentReps)", label: model.activeExercise.isTimed ? "hold seconds" : "valid reps")
                 ResultMetric(value: "\(model.currentFormScore)%", label: "form")
                 ResultMetric(value: "+25", label: "Wau tokens")
             }

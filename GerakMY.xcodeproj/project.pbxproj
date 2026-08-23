@@ -26,7 +26,6 @@
 		A00000000000000000000013 /* Squat.png in Resources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000016 /* Squat.png */; };
 		A00000000000000000000014 /* Lunge.png in Resources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000017 /* Lunge.png */; };
 		A00000000000000000000015 /* Plank.png in Resources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000018 /* Plank.png */; };
-		A00000000000000000000016 /* JumpingJack.png in Resources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000019 /* JumpingJack.png */; };
 		A00000000000000000000017 /* LegRaise.png in Resources */ = {isa = PBXBuildFile; fileRef = B0000000000000000000001A /* LegRaise.png */; };
 		A00000000000000000000018 /* ExerciseStateMachineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0000000000000000000001B /* ExerciseStateMachineTests.swift */; };
 /* End PBXBuildFile section */
@@ -59,7 +58,6 @@
 		B00000000000000000000016 /* Squat.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Resources/Squat.png; sourceTree = "<group>"; };
 		B00000000000000000000017 /* Lunge.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Resources/Lunge.png; sourceTree = "<group>"; };
 		B00000000000000000000018 /* Plank.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Resources/Plank.png; sourceTree = "<group>"; };
-		B00000000000000000000019 /* JumpingJack.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Resources/JumpingJack.png; sourceTree = "<group>"; };
 		B0000000000000000000001A /* LegRaise.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Resources/LegRaise.png; sourceTree = "<group>"; };
 		B0000000000000000000001B /* ExerciseStateMachineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseStateMachineTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -71,7 +69,7 @@
 
 /* Begin PBXGroup section */
 		F00000000000000000000001 = {isa = PBXGroup; children = (F00000000000000000000002 /* GerakMY */, F00000000000000000000003 /* GerakMYTests */, F00000000000000000000004 /* Products */, ); sourceTree = "<group>"; };
-		F00000000000000000000002 /* GerakMY */ = {isa = PBXGroup; path = GerakMY; sourceTree = "<group>"; children = (B00000000000000000000001, B00000000000000000000011, B00000000000000000000008, B00000000000000000000009, B0000000000000000000000B, B0000000000000000000000C, B00000000000000000000012, B0000000000000000000000A, B00000000000000000000007, B00000000000000000000006, B00000000000000000000014, B00000000000000000000015, B00000000000000000000005, B00000000000000000000003, B00000000000000000000004, B00000000000000000000002, B00000000000000000000010, B00000000000000000000016, B00000000000000000000017, B00000000000000000000018, B00000000000000000000019, B0000000000000000000001A, ); };
+		F00000000000000000000002 /* GerakMY */ = {isa = PBXGroup; path = GerakMY; sourceTree = "<group>"; children = (B00000000000000000000001, B00000000000000000000011, B00000000000000000000008, B00000000000000000000009, B0000000000000000000000B, B0000000000000000000000C, B00000000000000000000012, B0000000000000000000000A, B00000000000000000000007, B00000000000000000000006, B00000000000000000000014, B00000000000000000000015, B00000000000000000000005, B00000000000000000000003, B00000000000000000000004, B00000000000000000000002, B00000000000000000000010, B00000000000000000000016, B00000000000000000000017, B00000000000000000000018, B0000000000000000000001A, ); };
 		F00000000000000000000003 /* GerakMYTests */ = {isa = PBXGroup; path = GerakMYTests; sourceTree = "<group>"; children = (B0000000000000000000000D, B0000000000000000000001B, ); };
 		F00000000000000000000004 /* Products */ = {isa = PBXGroup; children = (B0000000000000000000000E, B0000000000000000000000F, ); name = Products; sourceTree = "<group>"; };
 /* End PBXGroup section */
@@ -86,7 +84,7 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		E00000000000000000000005 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A00000000000000000000013, A00000000000000000000014, A00000000000000000000015, A00000000000000000000016, A00000000000000000000017, ); runOnlyForDeploymentPostprocessing = 0; };
+		E00000000000000000000005 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A00000000000000000000013, A00000000000000000000014, A00000000000000000000015, A00000000000000000000017, ); runOnlyForDeploymentPostprocessing = 0; };
 		E00000000000000000000006 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXResourcesBuildPhase section */
 
