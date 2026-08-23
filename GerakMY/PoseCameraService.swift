@@ -4,7 +4,7 @@ import Observation
 import Vision
 
 @Observable
-final class PoseCameraService: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
+final class PoseCameraService: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, @unchecked Sendable {
     let session = AVCaptureSession()
     var isRunning = false
     var authorizationDenied = false
