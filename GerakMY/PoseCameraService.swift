@@ -20,11 +20,15 @@ final class PoseCameraService: NSObject, AVCaptureVideoDataOutputSampleBufferDel
     var trackingReady = false
     var trackedJointCount = 0
     var latestKneeAngle: Double?
+    var cameraPosition: AVCaptureDevice.Position = .front
+    var isSwitchingCamera = false
     var onMeasurement: ((SquatMeasurement) -> Void)?
 
     @ObservationIgnored private let sessionQueue = DispatchQueue(label: "my.gerak.camera.session")
     @ObservationIgnored private let visionQueue = DispatchQueue(label: "my.gerak.camera.vision")
     @ObservationIgnored private let request = VNDetectHumanBodyPoseRequest()
+    @ObservationIgnored private let videoOutput = AVCaptureVideoDataOutput()
+    @ObservationIgnored private var captureRotationCoordinator: AVCaptureDevice.RotationCoordinator?
     @ObservationIgnored private var configured = false
     @ObservationIgnored private var frameCounter = 0
     @ObservationIgnored private var missedPoseFrames = 0
@@ -71,13 +75,34 @@ final class PoseCameraService: NSObject, AVCaptureVideoDataOutputSampleBufferDel
         }
     }
 
+    func switchCamera() {
+        guard !isSwitchingCamera else { return }
+        isSwitchingCamera = true
+        let requestedPosition: AVCaptureDevice.Position = cameraPosition == .front ? .back : .front
+
+        sessionQueue.async { [weak self] in
+            guard let self else { return }
+            let switched = self.replaceCamera(with: requestedPosition)
+            DispatchQueue.main.async {
+                if switched {
+                    self.cameraPosition = requestedPosition
+                    self.latestJoints = [:]
+                    self.trackedJointCount = 0
+                    self.trackingReady = false
+                    self.trackingMessage = "Camera switched — step back until your full body is visible"
+                }
+                self.isSwitchingCamera = false
+            }
+        }
+    }
+
     private func configureAndStart() -> Bool {
         if !configured {
             session.beginConfiguration()
             session.sessionPreset = .hd1280x720
 
             guard
-                let camera = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .front),
+                let camera = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: cameraPosition),
                 let input = try? AVCaptureDeviceInput(device: camera),
                 session.canAddInput(input)
             else {
@@ -86,26 +111,18 @@ final class PoseCameraService: NSObject, AVCaptureVideoDataOutputSampleBufferDel
             }
             session.addInput(input)
 
-            let output = AVCaptureVideoDataOutput()
-            output.alwaysDiscardsLateVideoFrames = true
-            let preferredPixelFormat: OSType = output.availableVideoPixelFormatTypes.contains(kCVPixelFormatType_420YpCbCr8BiPlanarFullRange)
+            videoOutput.alwaysDiscardsLateVideoFrames = true
+            let preferredPixelFormat: OSType = videoOutput.availableVideoPixelFormatTypes.contains(kCVPixelFormatType_420YpCbCr8BiPlanarFullRange)
                 ? kCVPixelFormatType_420YpCbCr8BiPlanarFullRange
                 : kCVPixelFormatType_32BGRA
-            output.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: preferredPixelFormat]
-            output.setSampleBufferDelegate(self, queue: visionQueue)
-            guard session.canAddOutput(output) else {
+            videoOutput.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: preferredPixelFormat]
+            videoOutput.setSampleBufferDelegate(self, queue: visionQueue)
+            guard session.canAddOutput(videoOutput) else {
                 session.commitConfiguration()
                 return false
             }
-            session.addOutput(output)
-            if let connection = output.connection(with: .video) {
-                if connection.isVideoRotationAngleSupported(90) {
-                    connection.videoRotationAngle = 90
-                }
-                if connection.isVideoMirroringSupported {
-                    connection.isVideoMirrored = true
-                }
-            }
+            session.addOutput(videoOutput)
+            configureVideoConnection(for: camera)
             session.commitConfiguration()
             configured = true
         }
@@ -114,6 +131,46 @@ final class PoseCameraService: NSObject, AVCaptureVideoDataOutputSampleBufferDel
         let running = session.isRunning
         DispatchQueue.main.async { self.isRunning = running }
         return running
+    }
+
+    private func replaceCamera(with position: AVCaptureDevice.Position) -> Bool {
+        guard
+            let camera = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: position),
+            let newInput = try? AVCaptureDeviceInput(device: camera)
+        else { return false }
+
+        let oldInputs = session.inputs
+        session.beginConfiguration()
+        oldInputs.forEach(session.removeInput)
+
+        guard session.canAddInput(newInput) else {
+            oldInputs.filter { session.canAddInput($0) }.forEach { session.addInput($0) }
+            if let oldDevice = oldInputs.compactMap({ ($0 as? AVCaptureDeviceInput)?.device }).first {
+                configureVideoConnection(for: oldDevice)
+            }
+            session.commitConfiguration()
+            return false
+        }
+
+        session.addInput(newInput)
+        configureVideoConnection(for: camera)
+        session.commitConfiguration()
+        return true
+    }
+
+    private func configureVideoConnection(for camera: AVCaptureDevice) {
+        let coordinator = AVCaptureDevice.RotationCoordinator(device: camera, previewLayer: nil)
+        captureRotationCoordinator = coordinator
+        guard let connection = videoOutput.connection(with: .video) else { return }
+
+        let angle = coordinator.videoRotationAngleForHorizonLevelCapture
+        if connection.isVideoRotationAngleSupported(angle) {
+            connection.videoRotationAngle = angle
+        }
+        if connection.isVideoMirroringSupported {
+            connection.automaticallyAdjustsVideoMirroring = false
+            connection.isVideoMirrored = camera.position == .front
+        }
     }
 
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {

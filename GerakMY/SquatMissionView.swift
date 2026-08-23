@@ -10,6 +10,7 @@ struct SquatMissionView: View {
     @State private var demoMode = false
     @State private var secondsRemaining = 60
     @State private var showResult = false
+    @State private var selectedPosition: SquatPosition = .standard
 
     var body: some View {
         ZStack {
@@ -18,8 +19,7 @@ struct SquatMissionView: View {
             VStack(spacing: 0) {
                 missionHeader
                 cameraStage
-                feedbackPanel
-                controlPanel
+                lightControlPanel
             }
         }
         .task {
@@ -73,15 +73,35 @@ struct SquatMissionView: View {
             }
             Spacer()
 
-            Button {
-                demoMode.toggle()
-            } label: {
-                Text(demoMode ? "DEMO" : "LIVE")
-                    .font(.caption.weight(.black))
-                    .frame(width: 54, height: 40)
-                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(demoMode ? GerakTheme.gold : GerakTheme.forest, lineWidth: 2))
+            HStack(spacing: 8) {
+                Button {
+                    camera.switchCamera()
+                } label: {
+                    Group {
+                        if camera.isSwitchingCamera {
+                            ProgressView().tint(.white)
+                        } else {
+                            Image(systemName: "camera.rotate.fill")
+                        }
+                    }
+                    .frame(width: 40, height: 40)
+                    .background(.white.opacity(0.10))
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                }
+                .disabled(demoMode || camera.isSwitchingCamera)
+                .opacity(demoMode ? 0.45 : 1)
+                .accessibilityLabel(camera.cameraPosition == .front ? "Switch to back camera" : "Switch to front camera")
+
+                Button {
+                    demoMode.toggle()
+                } label: {
+                    Text(demoMode ? "DEMO" : "LIVE")
+                        .font(.caption.weight(.black))
+                        .frame(width: 54, height: 40)
+                        .overlay(RoundedRectangle(cornerRadius: 8).stroke(demoMode ? GerakTheme.gold : GerakTheme.forest, lineWidth: 2))
+                }
+                .accessibilityLabel("Switch between live camera and demonstration sensor")
             }
-            .accessibilityLabel("Switch between live camera and demonstration sensor")
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
@@ -93,7 +113,7 @@ struct SquatMissionView: View {
             if demoMode || camera.authorizationDenied || camera.cameraUnavailable {
                 PowerUpLandmarkView(progress: model.missionProgress)
             } else {
-                CameraPreview(session: camera.session)
+                CameraPreview(session: camera.session, cameraPosition: camera.cameraPosition)
                 PoseSkeletonOverlay(joints: camera.latestJoints)
             }
 
@@ -118,6 +138,12 @@ struct SquatMissionView: View {
                     .background(.black.opacity(0.72))
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                     .padding(12)
+
+                    HStack {
+                        Spacer()
+                        CorrectFormReferenceCard(position: selectedPosition)
+                    }
+                    .padding(.trailing, 12)
                 }
                 Spacer()
                 if demoMode {
@@ -131,9 +157,70 @@ struct SquatMissionView: View {
                 }
             }
         }
-        .frame(maxHeight: .infinity)
+        .aspectRatio(3.0 / 4.0, contentMode: .fit)
+        .frame(maxWidth: .infinity)
         .clipped()
         .accessibilityLabel(demoMode ? "Animated Dataran Merdeka power-up" : "Live camera pose tracker")
+    }
+
+    private var lightControlPanel: some View {
+        VStack(spacing: 0) {
+            positionSelector
+            Divider()
+            feedbackPanel
+            Divider()
+            controlPanel
+        }
+        .background(GerakTheme.paper)
+        .foregroundStyle(GerakTheme.ink)
+        .environment(\.colorScheme, .light)
+    }
+
+    private var positionSelector: some View {
+        HStack(spacing: 12) {
+            Image(systemName: selectedPosition.systemImage)
+                .font(.title3.weight(.bold))
+                .foregroundStyle(GerakTheme.hibiscus)
+                .frame(width: 38, height: 38)
+                .background(GerakTheme.hibiscus.opacity(0.10))
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text("FITNESS POSITION")
+                    .font(.caption2.weight(.black))
+                    .foregroundStyle(GerakTheme.muted)
+                Text(selectedPosition.instruction)
+                    .font(.caption)
+                    .lineLimit(1)
+            }
+
+            Spacer()
+
+            Menu {
+                Picker("Fitness position", selection: $selectedPosition) {
+                    ForEach(SquatPosition.allCases) { position in
+                        Label(position.title, systemImage: position.systemImage).tag(position)
+                    }
+                }
+            } label: {
+                HStack(spacing: 6) {
+                    Text(selectedPosition.title).font(.subheadline.weight(.bold))
+                    Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.black))
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .background(.white)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .overlay(RoundedRectangle(cornerRadius: 8).stroke(GerakTheme.muted.opacity(0.28)))
+            }
+            .disabled(model.currentReps > 0)
+            .accessibilityHint(model.currentReps > 0 ? "Finish the current mission before changing position" : "Choose a squat variation")
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .onChange(of: selectedPosition) { _, newValue in
+            model.coachCue = newValue.instruction
+        }
     }
 
     private var feedbackPanel: some View {
@@ -151,22 +238,18 @@ struct SquatMissionView: View {
             }
             Spacer()
         }
-        .padding(12)
-        .background(Color.black.opacity(0.56))
-        .overlay(Rectangle().stroke(.white.opacity(0.16)))
         .padding(.horizontal, 16)
-        .padding(.top, 10)
+        .padding(.vertical, 11)
+        .background(.white)
     }
 
     private var controlPanel: some View {
         VStack(spacing: 12) {
-            HStack(spacing: 0) {
+            HStack(spacing: 8) {
                 MissionMetric(label: "VALID REPS", value: "\(model.currentReps)/\(model.currentTarget)")
                 MissionMetric(label: "TENAGA", value: "+\(model.currentReps * 10)")
                 MissionMetric(label: "FORM", value: model.currentFormScore == 0 ? "—" : "\(model.currentFormScore)%")
             }
-            .background(.white.opacity(0.06))
-            .overlay(Rectangle().stroke(.white.opacity(0.18)))
 
             if demoMode {
                 Button {
@@ -187,8 +270,9 @@ struct SquatMissionView: View {
                     .accessibilityLabel("Mission progress")
             }
         }
-        .padding(16)
-        .foregroundStyle(.white)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .foregroundStyle(GerakTheme.ink)
     }
 
     private func complete() {
@@ -227,6 +311,68 @@ private struct MissionMetric: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(10)
+        .background(.white)
+        .clipShape(RoundedRectangle(cornerRadius: 9))
+        .overlay(RoundedRectangle(cornerRadius: 9).stroke(GerakTheme.muted.opacity(0.20)))
+    }
+}
+
+private enum SquatPosition: String, CaseIterable, Identifiable {
+    case standard
+    case sumo
+    case chair
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .standard: "Squat"
+        case .sumo: "Sumo Squat"
+        case .chair: "Chair Squat"
+        }
+    }
+
+    var instruction: String {
+        switch self {
+        case .standard: "Feet shoulder-width apart · chest tall"
+        case .sumo: "Wide stance · toes turned slightly out"
+        case .chair: "Reach hips toward a chair · keep control"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .standard: "figure.strengthtraining.traditional"
+        case .sumo: "figure.martial.arts"
+        case .chair: "chair.fill"
+        }
+    }
+}
+
+private struct CorrectFormReferenceCard: View {
+    let position: SquatPosition
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Image("CorrectSquatForm")
+                .resizable()
+                .scaledToFill()
+                .frame(width: 92, height: 104)
+                .clipped()
+            Text("CORRECT FORM")
+                .font(.system(size: 9, weight: .black))
+                .tracking(0.4)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 5)
+                .background(.white)
+                .foregroundStyle(GerakTheme.ink)
+        }
+        .frame(width: 92)
+        .clipShape(RoundedRectangle(cornerRadius: 9))
+        .overlay(RoundedRectangle(cornerRadius: 9).stroke(.white, lineWidth: 2))
+        .shadow(color: .black.opacity(0.28), radius: 5, y: 2)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Correct form example for \(position.title)")
     }
 }
 

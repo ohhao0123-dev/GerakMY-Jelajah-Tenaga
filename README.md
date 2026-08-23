@@ -9,6 +9,8 @@ GerakMY is a native iOS 17 SwiftUI prototype for the “AI for a Better Malaysia
 - AVFoundation camera capture with Vision human-body pose detection, processed on-device.
 - A deterministic squat state machine that requires standing, controlled descent, valid depth, bilateral balance, torso alignment, and a return to standing. Shallow or poorly framed movement is rejected.
 - Live detection diagnostics show pose-lock state, visible-joint count, framing guidance, and knee angle instead of failing silently.
+- Device-aware portrait camera rotation, with an in-session front/back camera switcher.
+- A light-mode mission control panel with selectable Squat, Sumo Squat, and Chair Squat positions plus an on-camera correct-form reference.
 - Staged landmark construction/power-up animation driven by verified rep progress.
 - Simulator-safe demo button, so the pitch still works without a camera or network.
 - A check-in calendar, weekly activity chart, and persistent-looking prototype progress state.
@@ -21,7 +23,7 @@ GerakMY is a native iOS 17 SwiftUI prototype for the “AI for a Better Malaysia
 1. On a Mac with Xcode 16 or newer, open `GerakMY.xcodeproj`.
 2. Select the **GerakMY** target, then choose your Apple Development Team under Signing & Capabilities.
 3. Choose an iPhone running iOS 17 or later and press Run.
-4. On a real iPhone, allow camera access, place the phone upright, and step back until the app reports **Pose locked**. On Simulator, use **DEMO** and tap **Simulate squat**; Simulator results do not validate live pose detection.
+4. On a real iPhone, allow camera access, place the phone upright, and step back until the app reports **Pose locked**. Use the camera-rotate button to change between front and back cameras. On Simulator, use **DEMO** and tap **Simulate squat**; Simulator results do not validate live pose detection.
 5. Run `GerakMYTests` to verify the rep counter rejects shallow and incomplete movement.
 
 To replay onboarding during testing, delete the app from the Simulator/device and run again. The completion flag is stored with `AppStorage`.

@@ -4,21 +4,23 @@ import SwiftUI
 
 struct CameraPreview: UIViewRepresentable {
     let session: AVCaptureSession
+    let cameraPosition: AVCaptureDevice.Position
 
     func makeUIView(context: Context) -> PreviewView {
         let view = PreviewView()
-        view.previewLayer.session = session
-        view.previewLayer.videoGravity = .resizeAspectFill
+        view.configure(session: session, cameraPosition: cameraPosition)
         return view
     }
 
     func updateUIView(_ uiView: PreviewView, context: Context) {
-        uiView.previewLayer.session = session
+        uiView.configure(session: session, cameraPosition: cameraPosition)
     }
 }
 
 final class PreviewView: UIView {
     let previewLayer = AVCaptureVideoPreviewLayer()
+    private var rotationCoordinator: AVCaptureDevice.RotationCoordinator?
+    private var cameraPosition: AVCaptureDevice.Position = .unspecified
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -37,16 +39,42 @@ final class PreviewView: UIView {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         previewLayer.frame = bounds
-        if let connection = previewLayer.connection {
-            if connection.isVideoRotationAngleSupported(90) {
-                connection.videoRotationAngle = 90
-            }
-            if connection.isVideoMirroringSupported {
-                connection.automaticallyAdjustsVideoMirroring = false
-                connection.isVideoMirrored = true
+        applyOrientation()
+        CATransaction.commit()
+    }
+
+    func configure(session: AVCaptureSession, cameraPosition: AVCaptureDevice.Position) {
+        let needsReconfiguration = previewLayer.session !== session || self.cameraPosition != cameraPosition
+        previewLayer.session = session
+        previewLayer.videoGravity = .resizeAspectFill
+        guard needsReconfiguration else { return }
+        self.cameraPosition = cameraPosition
+        refreshRotationCoordinator()
+        setNeedsLayout()
+    }
+
+    private func refreshRotationCoordinator() {
+        guard
+            let input = previewLayer.session?.inputs
+                .compactMap({ $0 as? AVCaptureDeviceInput })
+                .first(where: { $0.device.position == cameraPosition })
+        else { return }
+        rotationCoordinator = AVCaptureDevice.RotationCoordinator(device: input.device, previewLayer: previewLayer)
+        applyOrientation()
+    }
+
+    private func applyOrientation() {
+        guard let connection = previewLayer.connection else { return }
+        if let rotationCoordinator {
+            let angle = rotationCoordinator.videoRotationAngleForHorizonLevelPreview
+            if connection.isVideoRotationAngleSupported(angle) {
+                connection.videoRotationAngle = angle
             }
         }
-        CATransaction.commit()
+        if connection.isVideoMirroringSupported {
+            connection.automaticallyAdjustsVideoMirroring = false
+            connection.isVideoMirrored = cameraPosition == .front
+        }
     }
 }
 
