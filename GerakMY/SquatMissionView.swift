@@ -7,10 +7,12 @@ struct SquatMissionView: View {
     let mission: LandmarkMission
 
     @State private var camera = PoseCameraService()
+    @State private var speechCoach = SpeechCoachService()
     @State private var demoMode = false
     @State private var secondsRemaining = 60
     @State private var showResult = false
     @State private var selectedPosition: SquatPosition = .standard
+    @State private var coachLanguage: CoachLanguage = .malay
 
     var body: some View {
         ZStack {
@@ -39,7 +41,16 @@ struct SquatMissionView: View {
         .onChange(of: model.missionComplete) { _, isComplete in
             if isComplete { complete() }
         }
-        .onDisappear { camera.stop() }
+        .onChange(of: model.coachCue) { _, cue in
+            if isRejectedFormCue(cue) {
+                speechCoach.speakRejectedRep(language: coachLanguage)
+                UINotificationFeedbackGenerator().notificationOccurred(.error)
+            }
+        }
+        .onDisappear {
+            camera.stop()
+            speechCoach.stop()
+        }
         .sheet(isPresented: $showResult) {
             MissionResultView(model: model, mission: mission) {
                 model.currentMission = nil
@@ -127,15 +138,16 @@ struct SquatMissionView: View {
                             .frame(width: 9, height: 9)
                         Text(camera.trackingMessage)
                             .font(.caption.weight(.bold))
+                            .foregroundStyle(.white)
                             .lineLimit(2)
                         Spacer()
                         Text("\(camera.trackedJointCount)/10 joints")
                             .font(.caption2.monospacedDigit().weight(.bold))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.white.opacity(0.82))
                     }
                     .padding(.horizontal, 10)
                     .padding(.vertical, 8)
-                    .background(.black.opacity(0.72))
+                    .background(.black.opacity(0.88))
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                     .padding(12)
 
@@ -237,6 +249,24 @@ struct SquatMissionView: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
+            Menu {
+                Picker("Coach language", selection: $coachLanguage) {
+                    ForEach(CoachLanguage.allCases) { language in
+                        Text(language.title).tag(language)
+                    }
+                }
+            } label: {
+                VStack(spacing: 2) {
+                    Image(systemName: "speaker.wave.2.fill")
+                    Text(coachLanguage.shortTitle)
+                        .font(.caption2.weight(.black))
+                }
+                .foregroundStyle(GerakTheme.forest)
+                .frame(width: 42, height: 42)
+                .background(GerakTheme.forest.opacity(0.10))
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+            }
+            .accessibilityLabel("Coach language: \(coachLanguage.title)")
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 11)
@@ -281,6 +311,15 @@ struct SquatMissionView: View {
             try? await Task.sleep(for: .milliseconds(550))
             showResult = true
         }
+    }
+
+    private func isRejectedFormCue(_ cue: String) -> Bool {
+        [
+            "Keep your knees tracking over your toes",
+            "Keep your torso tall and centred",
+            "Balance your weight evenly between both legs",
+            "Go slightly lower for a valid rep"
+        ].contains(cue)
     }
 }
 
@@ -354,11 +393,26 @@ private struct CorrectFormReferenceCard: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Image("CorrectSquatForm")
-                .resizable()
-                .scaledToFill()
-                .frame(width: 92, height: 104)
-                .clipped()
+            Group {
+                if let referenceImage = Self.referenceImage {
+                    Image(uiImage: referenceImage)
+                        .resizable()
+                        .scaledToFill()
+                } else {
+                    ZStack {
+                        Color.white
+                        VStack(spacing: 5) {
+                            Image(systemName: "figure.strengthtraining.traditional")
+                                .font(.title2)
+                            Text(position.title)
+                                .font(.system(size: 8, weight: .black))
+                        }
+                        .foregroundStyle(GerakTheme.hibiscus)
+                    }
+                }
+            }
+            .frame(width: 92, height: 104)
+            .clipped()
             Text("CORRECT FORM")
                 .font(.system(size: 9, weight: .black))
                 .tracking(0.4)
@@ -374,6 +428,14 @@ private struct CorrectFormReferenceCard: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Correct form example for \(position.title)")
     }
+
+    private static let referenceImage: UIImage? = {
+        if let path = Bundle.main.path(forResource: "CorrectSquatForm", ofType: "png"),
+           let image = UIImage(contentsOfFile: path) {
+            return image
+        }
+        return UIImage(named: "CorrectSquatForm")
+    }()
 }
 
 private struct GoldButtonStyle: ButtonStyle {

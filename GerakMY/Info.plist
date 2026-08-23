@@ -20,6 +20,10 @@
     <true/>
     <key>NSCameraUsageDescription</key>
     <string>GerakMY uses the camera to verify squat form on-device. Video is not uploaded or stored.</string>
+    <key>AzureSpeechKey</key>
+    <string>$(AZURE_SPEECH_KEY)</string>
+    <key>AzureSpeechRegion</key>
+    <string>$(AZURE_SPEECH_REGION)</string>
     <key>UIApplicationSceneManifest</key>
     <dict>
         <key>UIApplicationSupportsMultipleScenes</key>

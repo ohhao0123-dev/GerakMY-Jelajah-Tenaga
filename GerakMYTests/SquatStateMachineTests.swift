@@ -47,6 +47,35 @@ final class SquatStateMachineTests: XCTestCase {
         XCTAssertEqual(event, .cue("Balance your weight evenly between both legs"))
     }
 
+    func testBadFormDuringAttemptCannotBeRescuedByGoodFrames() {
+        var machine = SquatStateMachine()
+        let angles: [Double] = [168, 168, 145, 120, 96, 96, 122, 150, 164, 168]
+        let events = angles.enumerated().map { index, angle in
+            machine.consume(measurement(
+                angle: angle,
+                bilateralSymmetryScore: index == 3 ? 0.35 : 0.92
+            ))
+        }
+
+        XCTAssertFalse(events.contains { if case .validRep = $0 { true } else { false } })
+        XCTAssertTrue(events.contains(.cue("Balance your weight evenly between both legs")))
+    }
+
+    func testGoodAttemptAfterRejectedAttemptStillCounts() {
+        var machine = SquatStateMachine()
+        let rejectedAngles: [Double] = [168, 168, 145, 120, 96, 96, 122, 150, 164, 168]
+        _ = rejectedAngles.enumerated().map { index, angle in
+            machine.consume(measurement(
+                angle: angle,
+                bilateralSymmetryScore: index == 3 ? 0.35 : 0.92
+            ))
+        }
+        let validAngles: [Double] = [168, 145, 118, 98, 96, 122, 150, 164, 168]
+        let events = validAngles.map { machine.consume(measurement(angle: $0)) }
+
+        XCTAssertEqual(events.filter { if case .validRep = $0 { true } else { false } }.count, 1)
+    }
+
     private func measurement(
         angle: Double,
         confidence: Double = 0.92,

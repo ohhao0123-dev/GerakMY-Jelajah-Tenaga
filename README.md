@@ -11,6 +11,7 @@ GerakMY is a native iOS 17 SwiftUI prototype for the “AI for a Better Malaysia
 - Live detection diagnostics show pose-lock state, visible-joint count, framing guidance, and knee angle instead of failing silently.
 - Device-aware portrait camera rotation, with an in-session front/back camera switcher.
 - A light-mode mission control panel with selectable Squat, Sumo Squat, and Chair Squat positions plus an on-camera correct-form reference.
+- Malay, English, and Mandarin coaching. Rejected form is latched for the whole movement, produces no rep, and announces a retry through Azure Speech with an offline iOS voice fallback.
 - Staged landmark construction/power-up animation driven by verified rep progress.
 - Simulator-safe demo button, so the pitch still works without a camera or network.
 - A check-in calendar, weekly activity chart, and persistent-looking prototype progress state.
@@ -25,6 +26,15 @@ GerakMY is a native iOS 17 SwiftUI prototype for the “AI for a Better Malaysia
 3. Choose an iPhone running iOS 17 or later and press Run.
 4. On a real iPhone, allow camera access, place the phone upright, and step back until the app reports **Pose locked**. Use the camera-rotate button to change between front and back cameras. On Simulator, use **DEMO** and tap **Simulate squat**; Simulator results do not validate live pose detection.
 5. Run `GerakMYTests` to verify the rep counter rejects shallow and incomplete movement.
+
+### Azure Speech coaching
+
+The project intentionally does not commit Speech credentials. In the **GerakMY** target's Build Settings, add these two user-defined settings for both Debug and Release:
+
+- `AZURE_SPEECH_KEY`: the key for your Azure Speech resource
+- `AZURE_SPEECH_REGION`: the resource region, for example `southeastasia`
+
+The values are substituted into `Info.plist` at build time. If either setting is absent or Azure cannot be reached, the app keeps working with the matching iOS device voice. For production, proxy Speech requests through a server and rotate any key that has been pasted into chat or committed elsewhere.
 
 To replay onboarding during testing, delete the app from the Simulator/device and run again. The completion flag is stored with `AppStorage`.
 
